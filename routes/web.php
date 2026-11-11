@@ -96,6 +96,8 @@ Route::middleware(['auth', 'role:manager'])
 
                 Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
                 Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
+
+                Route::get('/documents/{fieldValue}', [DocumentController::class, 'managerShow'])->name('documents.show');
             });
     });
 

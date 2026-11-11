@@ -107,11 +107,11 @@ Selesai jika file kos A yang diunggah pengelola B ditolak, dan ekspor tidak memu
 
 ## Fase 10 — Hardening keamanan
 
-- [ ] Security header dasar.
-- [ ] Tidak ada secret di repo. Cek riwayat commit.
-- [ ] Foto bukti dan KTP di luar `public/`.
-- [ ] Uji SQL injection, XSS, IDOR lintas kos dan lintas penghuni, sandi lemah, QR palsu.
-- [ ] Catat minimal lima skenario: cara uji, hasil, perbaikan sebelum/sesudah.
+- [x] Security header dasar.
+- [x] Tidak ada secret di repo. Cek riwayat commit.
+- [x] Foto bukti dan KTP di luar `public/`.
+- [x] Uji SQL injection, XSS, IDOR lintas kos dan lintas penghuni, sandi lemah, QR palsu.
+- [x] Catat minimal lima skenario: cara uji, hasil, perbaikan sebelum/sesudah.
 
 Selesai jika setiap temuan punya bukti perbaikan, bukan hanya pernyataan aman.
 
