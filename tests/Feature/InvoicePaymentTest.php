@@ -120,6 +120,25 @@ class InvoicePaymentTest extends TestCase
         ]);
     }
 
+    public function test_approving_first_invoice_activates_pending_lease_and_occupies_room(): void
+    {
+        Mail::fake();
+
+        $manager = $this->manager();
+        $kost = $this->kost($manager);
+        $resident = $this->resident($kost);
+        $lease = $this->lease($kost, $resident, ['status' => LeaseStatus::Pending]);
+        $invoice = app(InvoiceGenerator::class)->createForLease($lease);
+        $payment = $this->submittedPayment($invoice);
+
+        $this->actingAs($manager)
+            ->put("/manage/kosts/{$kost->id}/payments/{$payment->id}/approve")
+            ->assertRedirect();
+
+        $this->assertSame(LeaseStatus::Active, $lease->fresh()->status);
+        $this->assertSame('occupied', $lease->room->fresh()->status->value);
+    }
+
     public function test_booking_creates_first_monthly_invoice_and_redirects_to_it(): void
     {
         Storage::fake('local');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Manage;
 
 use App\Enums\InvoiceStatus;
+use App\Enums\LeaseStatus;
 use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
@@ -82,6 +83,8 @@ class PaymentController extends Controller
             ]);
 
             $invoice->update(['status' => InvoiceStatus::Paid]);
+
+            $this->activateLeaseIfPending($invoice);
 
             app(PaymentReceiptService::class)->issue($locked);
         });
@@ -189,6 +192,8 @@ class PaymentController extends Controller
 
             $invoice->update(['status' => InvoiceStatus::Paid]);
 
+            $this->activateLeaseIfPending($invoice);
+
             app(PaymentReceiptService::class)->issue($locked);
 
             return true;
@@ -225,5 +230,20 @@ class PaymentController extends Controller
     private function ensureBelongs(Kost $kost, Payment $payment): void
     {
         abort_unless($payment->kost_id === $kost->id, 404);
+    }
+
+    /**
+     * Tagihan pertama yang lunas mengaktifkan sewa yang masih menunggu dan
+     * menandai kamarnya terisi.
+     */
+    private function activateLeaseIfPending(Invoice $invoice): void
+    {
+        $lease = $invoice->lease()
+            ->where('status', LeaseStatus::Pending->value)
+            ->first();
+
+        if ($lease !== null) {
+            $lease->activate();
+        }
     }
 }

@@ -4,15 +4,84 @@ namespace App\Services;
 
 use App\Enums\InvoiceItemKind;
 use App\Enums\InvoiceStatus;
+use App\Enums\LeaseStatus;
 use App\Enums\PayMode;
 use App\Models\Invoice;
 use App\Models\Lease;
 use App\Models\Resident;
 use App\Models\ServiceSubscription;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Collection;
 
 class InvoiceGenerator
 {
+    /**
+     * Tagihan rutin satu periode: sewa aktif bulanan plus layanan yang masih
+     * aktif. Tagihan yang sudah ada untuk penghuni + periode dilewati, jadi
+     * perintah boleh dijalankan berkali-kali tanpa menggandakan baris.
+     *
+     * @return Collection<int, Invoice> hanya tagihan yang baru dibuat
+     */
+    public function generateForPeriod(
+        CarbonInterface $periodStart,
+        ?CarbonInterface $dueDate = null,
+    ): Collection {
+        $periodStart = $periodStart->copy()->startOfMonth();
+        $period = $periodStart->format('Y-m');
+        $periodEnd = $periodStart->copy()->endOfMonth();
+        $dueDate = ($dueDate ?? now()->addDays(7))->copy();
+
+        $handledResidentIds = Invoice::query()
+            ->where('period', $period)
+            ->pluck('resident_id')
+            ->all();
+
+        $created = collect();
+
+        $leases = Lease::query()
+            ->where('status', LeaseStatus::Active->value)
+            ->where('pay_mode', PayMode::Monthly->value)
+            ->whereDate('start_date', '<=', $periodEnd->toDateString())
+            ->whereDate('end_date', '>=', $periodStart->toDateString())
+            ->orderBy('id')
+            ->get();
+
+        foreach ($leases as $lease) {
+            if (in_array($lease->resident_id, $handledResidentIds, true)) {
+                continue;
+            }
+
+            $created->push($this->createForLease($lease, $periodStart, $dueDate));
+            $handledResidentIds[] = $lease->resident_id;
+        }
+
+        $serviceResidentIds = ServiceSubscription::query()
+            ->whereDate('start_month', '<=', $periodStart->toDateString())
+            ->where(function ($query) use ($periodStart): void {
+                $query->whereNull('end_month')
+                    ->orWhereDate('end_month', '>', $periodStart->toDateString());
+            })
+            ->pluck('resident_id')
+            ->unique();
+
+        foreach ($serviceResidentIds as $residentId) {
+            if (in_array($residentId, $handledResidentIds, true)) {
+                continue;
+            }
+
+            $resident = Resident::query()->find($residentId);
+
+            if ($resident === null) {
+                continue;
+            }
+
+            $created->push($this->createServiceOnly($resident, $periodStart, $dueDate));
+            $handledResidentIds[] = $residentId;
+        }
+
+        return $created;
+    }
+
     /**
      * Tagihan pertama sebuah sewa: kamar (satu bulan atau seluruh durasi) plus
      * layanan pribadi yang aktif pada periode itu.

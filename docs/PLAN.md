@@ -89,10 +89,10 @@ Selesai jika QR palsu ditolak dan pengelola kos lain tidak bisa membuka transaks
 
 ## Fase 8 — Tagihan otomatis
 
-- [ ] Perintah terjadwal untuk periode berikutnya.
-- [ ] Isi: kamar aktif (kecuali `upfront`) plus layanan yang masih aktif.
-- [ ] Email tagihan dari perintah yang sama.
-- [ ] Jalankan dua kali tidak menggandakan tagihan.
+- [x] Perintah terjadwal untuk periode berikutnya.
+- [x] Isi: kamar aktif (kecuali `upfront`) plus layanan yang masih aktif.
+- [x] Email tagihan dari perintah yang sama.
+- [x] Jalankan dua kali tidak menggandakan tagihan.
 
 Selesai jika penjadwalan ganda menghasilkan periode yang sama tanpa duplikat.
 
