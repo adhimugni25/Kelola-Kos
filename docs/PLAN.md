@@ -45,11 +45,11 @@ Selesai jika pengelola kos A mendapat 404 saat membuka kos B, dan super admin ti
 
 ## Fase 4 — Halaman publik
 
-- [ ] Beranda mitra hanya kos `is_public = true`, dengan jenis kos dan rentang harga.
-- [ ] Detail kos: kamar tersedia, fasilitas umum, layanan pribadi terpisah.
-- [ ] Kos tersembunyi tidak bisa dibuka lewat URL.
-- [ ] Tampilan mengikuti token di `DESIGN.md` (glassmorphism, aksen lime Radix).
-- [ ] Tema terang dan gelap berjalan, tombol ganti tema, pilihan tersimpan, tanpa kedip tema salah.
+- [x] Beranda mitra hanya kos `is_public = true`, dengan jenis kos dan rentang harga.
+- [x] Detail kos: kamar tersedia, fasilitas umum, layanan pribadi terpisah.
+- [x] Kos tersembunyi tidak bisa dibuka lewat URL.
+- [x] Tampilan mengikuti token di `DESIGN.md` (glassmorphism, aksen lime Radix).
+- [x] Tema terang dan gelap berjalan, tombol ganti tema, pilihan tersimpan, tanpa kedip tema salah.
 
 Selesai jika pengunjung tanpa login hanya melihat kos yang memilih tampil.
 

@@ -9,9 +9,11 @@ use App\Http\Controllers\Manage\KostController;
 use App\Http\Controllers\Manage\ManageHomeController;
 use App\Http\Controllers\Manage\ResidentFieldController;
 use App\Http\Controllers\Manage\RoomController;
+use App\Http\Controllers\PublicSite\KostController as PublicKostController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => view('welcome'))->name('home');
+Route::get('/', [PublicKostController::class, 'index'])->name('home');
+Route::get('/kos/{kost:slug}', [PublicKostController::class, 'show'])->name('public.kosts.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
