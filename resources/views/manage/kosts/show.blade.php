@@ -1,0 +1,43 @@
+<x-layout :title="$kost->name . ' — Kelola Kos'">
+    <div class="page">
+        <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;">
+            <div>
+                <p class="note" style="margin:0 0 4px;">{{ $kost->gender_policy->label() }} · {{ $kost->is_public ? 'Tampil publik' : 'Tidak tampil publik' }}</p>
+                <h1 class="page-title">{{ $kost->name }}</h1>
+                <p class="page-subtitle">{{ $kost->address }}</p>
+            </div>
+            <a href="{{ route('manage.kosts.edit', $kost) }}" class="btn btn-secondary">Ubah data kos</a>
+        </div>
+
+        @include('manage.partials.nav', ['kost' => $kost])
+
+        @if (session('status'))
+            <p class="status">{{ session('status') }}</p>
+        @endif
+
+        <div class="grid-cards">
+            <div class="glass stat">
+                <div class="stat-label">Kamar</div>
+                <div class="stat-value">{{ $kost->rooms_count }}</div>
+            </div>
+            <div class="glass stat">
+                <div class="stat-label">Kamar terisi</div>
+                <div class="stat-value">{{ $kost->occupied_rooms_count }}</div>
+            </div>
+            <div class="glass stat">
+                <div class="stat-label">Tagihan belum lunas</div>
+                <div class="stat-value">{{ $unpaidInvoices }}</div>
+            </div>
+            <div class="glass stat">
+                <div class="stat-label">Menunggu tinjauan</div>
+                <div class="stat-value">{{ $pendingPayments }}</div>
+            </div>
+        </div>
+
+        <div class="glass" style="padding: 20px;">
+            <h2 style="font-size:18px;margin:0 0 8px;">Langkah berikutnya</h2>
+            <p class="note">Tambahkan kamar beserta harga dan fasilitasnya. Tagihan dan pembayaran masuk menyusul setelah sewa pertama dibuat.</p>
+            <a href="{{ route('manage.kosts.rooms.index', $kost) }}" class="btn btn-primary" style="margin-top:12px;">Kelola kamar</a>
+        </div>
+    </div>
+</x-layout>

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\UserRole;
+use App\Models\Kost;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -31,5 +32,18 @@ class DatabaseSeeder extends Seeder
                 'email_verified_at' => now(),
             ],
         );
+
+        if (app()->environment('local')) {
+            Kost::updateOrCreate(
+                ['slug' => 'kos-contoh'],
+                [
+                    'name' => 'Kos Contoh',
+                    'address' => 'Jl. Contoh No. 1',
+                    'description' => 'Kos contoh untuk pengembangan lokal.',
+                    'gender_policy' => 'mixed',
+                    'is_public' => true,
+                ],
+            );
+        }
     }
 }

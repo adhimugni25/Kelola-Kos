@@ -6,40 +6,40 @@ Satu aplikasi Laravel 13, PHP 8.3, Tailwind CSS, satu database. Setiap fase sele
 
 ## Fase 1 — Database
 
-- [ ] `.env` lokal: database, mail, `APP_KEY`, kunci HMAC QR. Tidak di-commit.
-- [ ] Migrasi `users` dengan `role` (`super_admin`, `manager`, `resident`).
-- [ ] Migrasi `kosts` (`gender_policy`, `is_public`, rekening), `kost_managers`.
-- [ ] Migrasi `rooms` unik `(kost_id, code)`, `room_facilities`, `shared_facilities`, `personal_services`.
-- [ ] Migrasi `resident_field_definitions`, `resident_field_values`.
-- [ ] Migrasi `residents`, `leases`, `service_subscriptions`.
-- [ ] Migrasi `invoices`, `invoice_items`, `payments`, `payment_receipts`.
-- [ ] Migrasi `imports`.
-- [ ] Index sesuai `SCHEMA.md`. Foreign key dan aturan hapus.
-- [ ] Model Eloquent beserta relasi.
-- [ ] Seeder super admin (sandi dari env) dan satu kos contoh untuk pengembangan.
+- [x] `.env` lokal: database, mail, `APP_KEY`, kunci HMAC QR. Tidak di-commit.
+- [x] Migrasi `users` dengan `role` (`super_admin`, `manager`, `resident`).
+- [x] Migrasi `kosts` (`gender_policy`, `is_public`, rekening), `kost_managers`.
+- [x] Migrasi `rooms` unik `(kost_id, code)`, `room_facilities`, `shared_facilities`, `personal_services`.
+- [x] Migrasi `resident_field_definitions`, `resident_field_values`.
+- [x] Migrasi `residents`, `leases`, `service_subscriptions`.
+- [x] Migrasi `invoices`, `invoice_items`, `payments`, `payment_receipts`.
+- [x] Migrasi `imports`.
+- [x] Index sesuai `SCHEMA.md`. Foreign key dan aturan hapus.
+- [x] Model Eloquent beserta relasi.
+- [x] Seeder super admin (sandi dari env) dan satu kos contoh untuk pengembangan.
 
 Selesai jika `php artisan migrate:fresh --seed` jalan bersih dan dua kos boleh punya kode kamar `A1-1` bersamaan.
 
 ## Fase 2 — Autentikasi dan peran
 
-- [ ] Registrasi hanya membuat `resident`. Role lain ditolak server.
-- [ ] Login satu form, arahkan sesuai role.
-- [ ] Hash sandi bcrypt/argon2, tolak sandi lemah.
-- [ ] Middleware peran: `super_admin`, `manager`, `resident`.
-- [ ] Cookie sesi `HttpOnly`, `Secure`, `SameSite`. CSRF aktif.
-- [ ] Ubah sandi sendiri.
-- [ ] Rate limit login.
+- [x] Registrasi hanya membuat `resident`. Role lain ditolak server.
+- [x] Login satu form, arahkan sesuai role.
+- [x] Hash sandi bcrypt/argon2, tolak sandi lemah.
+- [x] Middleware peran: `super_admin`, `manager`, `resident`.
+- [x] Cookie sesi `HttpOnly`, `Secure`, `SameSite`. CSRF aktif.
+- [x] Ubah sandi sendiri.
+- [x] Rate limit login.
 
 Selesai jika penghuni baru tidak bisa menjadi pengelola lewat manipulasi form, dan login berlebih dibatasi.
 
 ## Fase 3 — Kos dan master data
 
-- [ ] Super admin: daftar, buat, ubah akun pengelola. Hubungkan ke kos. Tanpa menu operasional.
-- [ ] Pengelola: pilih kos bila lebih dari satu.
-- [ ] Pengelola: data kos (nama, alamat, jenis putri/putra/campur, tampil publik, rekening).
-- [ ] CRUD kamar. Kode disimpan apa adanya. Hapus ditolak jika sewa aktif.
-- [ ] CRUD fasilitas kamar, fasilitas umum, layanan pribadi.
-- [ ] CRUD definisi form penghuni.
+- [x] Super admin: daftar, buat, ubah akun pengelola. Hubungkan ke kos. Tanpa menu operasional.
+- [x] Pengelola: pilih kos bila lebih dari satu.
+- [x] Pengelola: data kos (nama, alamat, jenis putri/putra/campur, tampil publik, rekening).
+- [x] CRUD kamar. Kode disimpan apa adanya. Hapus ditolak jika sewa aktif.
+- [x] CRUD fasilitas kamar, fasilitas umum, layanan pribadi.
+- [x] CRUD definisi form penghuni.
 
 Selesai jika pengelola kos A mendapat 404 saat membuka kos B, dan super admin tidak punya route kamar atau tagihan.
 

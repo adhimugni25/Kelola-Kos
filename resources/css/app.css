@@ -299,3 +299,43 @@ a {
     font-weight: 600;
     text-decoration: none;
 }
+
+.subnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+}
+
+.table {
+    border-collapse: collapse;
+    font-size: 14px;
+    width: 100%;
+}
+
+.table th {
+    color: var(--text-muted);
+    font-weight: 500;
+    padding: 10px 16px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table td {
+    border-top: 1px solid var(--line);
+    padding: 10px 16px;
+    vertical-align: middle;
+}
+
+.table .actions {
+    display: flex;
+    gap: 4px;
+    justify-content: flex-end;
+    white-space: nowrap;
+}
+
+.table .actions form {
+    margin: 0;
+}
