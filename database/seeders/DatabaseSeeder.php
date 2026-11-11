@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -10,16 +11,25 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $email = config('kelola.super_admin.email');
+        $password = config('kelola.super_admin.password');
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        if (! $email || ! $password) {
+            $this->command?->warn('Super admin dilewati: SUPER_ADMIN_EMAIL dan SUPER_ADMIN_PASSWORD belum diisi.');
+
+            return;
+        }
+
+        User::updateOrCreate(
+            ['email' => $email],
+            [
+                'name' => config('kelola.super_admin.name'),
+                'password' => $password,
+                'role' => UserRole::SuperAdmin,
+                'email_verified_at' => now(),
+            ],
+        );
     }
 }
