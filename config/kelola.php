@@ -26,6 +26,6 @@ return [
     |
     */
 
-    'receipt_hmac_key' => env('RECEIPT_HMAC_KEY'),
+    'receipt_hmac_key' => env('RECEIPT_HMAC_KEY', env('APP_KEY')),
 
 ];

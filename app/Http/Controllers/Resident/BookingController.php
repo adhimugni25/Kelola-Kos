@@ -11,6 +11,7 @@ use App\Models\Lease;
 use App\Models\Resident;
 use App\Models\Room;
 use App\Services\InvoiceGenerator;
+use App\Services\InvoiceMailer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -387,6 +388,12 @@ class BookingController extends Controller
         });
 
         session()->forget('booking');
+
+        try {
+            app(InvoiceMailer::class)->send($invoice);
+        } catch (\Throwable $exception) {
+            report($exception);
+        }
 
         return redirect()
             ->route('resident.invoices.show', $invoice)

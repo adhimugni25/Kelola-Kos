@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use App\Models\Kost;
 use App\Models\Payment;
+use App\Services\PaymentReceiptService;
 use App\Services\ReceiptMailer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -81,6 +82,8 @@ class PaymentController extends Controller
             ]);
 
             $invoice->update(['status' => InvoiceStatus::Paid]);
+
+            app(PaymentReceiptService::class)->issue($locked);
         });
 
         $payment->refresh()->load(['invoice.items', 'invoice.kost', 'invoice.resident']);
@@ -155,6 +158,58 @@ class PaymentController extends Controller
             return redirect()
                 ->route('manage.kosts.payments.show', [$kost, $payment])
                 ->with('warning', 'Email bukti masih gagal dikirim. Status lunas tidak berubah.');
+        }
+    }
+
+    /**
+     * Perbaiki status pada pembayaran yang sudah ada. Tidak membuat pembayaran baru.
+     */
+    public function markPaid(
+        Request $request,
+        Kost $kost,
+        Payment $payment,
+        ReceiptMailer $mailer,
+    ): RedirectResponse {
+        $this->ensureBelongs($kost, $payment);
+
+        $changed = DB::transaction(function () use ($request, $payment): bool {
+            $locked = Payment::query()->whereKey($payment->id)->lockForUpdate()->firstOrFail();
+            $invoice = Invoice::query()->whereKey($locked->invoice_id)->lockForUpdate()->firstOrFail();
+
+            if ($invoice->status === InvoiceStatus::Paid) {
+                return false;
+            }
+
+            $locked->update([
+                'status' => PaymentStatus::Approved,
+                'reviewed_by' => $request->user()->id,
+                'reviewed_at' => now(),
+                'reject_reason' => null,
+            ]);
+
+            $invoice->update(['status' => InvoiceStatus::Paid]);
+
+            app(PaymentReceiptService::class)->issue($locked);
+
+            return true;
+        });
+
+        $redirect = redirect()->route('manage.kosts.payments.show', [$kost, $payment]);
+
+        if (! $changed) {
+            return $redirect->with('status', 'Tagihan ini sudah lunas.');
+        }
+
+        $payment->refresh()->load(['invoice.items', 'invoice.kost', 'invoice.resident', 'reviewer']);
+
+        try {
+            $mailer->send($payment);
+
+            return $redirect->with('status', 'Status diperbaiki menjadi lunas, email bukti terkirim.');
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return $redirect->with('warning', 'Status sudah lunas, tetapi email bukti gagal dikirim. Coba kirim ulang.');
         }
     }
 

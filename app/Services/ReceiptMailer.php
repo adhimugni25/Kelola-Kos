@@ -16,7 +16,11 @@ class ReceiptMailer
             'invoice.resident',
         ]);
 
+        $receipt = app(PaymentReceiptService::class)->issue($payment);
+
         Mail::to($payment->invoice->resident->email)
             ->send(new ReceiptPaidMail($payment));
+
+        $receipt->update(['emailed_at' => now()]);
     }
 }

@@ -10,7 +10,9 @@ use App\Http\Controllers\Manage\ManageHomeController;
 use App\Http\Controllers\Manage\PaymentController as ManagePaymentController;
 use App\Http\Controllers\Manage\ResidentFieldController;
 use App\Http\Controllers\Manage\RoomController;
+use App\Http\Controllers\Manage\ScanController;
 use App\Http\Controllers\PublicSite\KostController as PublicKostController;
+use App\Http\Controllers\PublicSite\ReceiptController as PublicReceiptController;
 use App\Http\Controllers\Resident\BookingController;
 use App\Http\Controllers\Resident\DashboardController as ResidentDashboardController;
 use App\Http\Controllers\Resident\DocumentController;
@@ -21,6 +23,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicKostController::class, 'index'])->name('home');
 Route::get('/kos/{kost:slug}', [PublicKostController::class, 'show'])->name('public.kosts.show');
+Route::get('/bukti/{receipt:public_code}', [PublicReceiptController::class, 'show'])->name('receipts.show');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
@@ -78,7 +81,11 @@ Route::middleware(['auth', 'role:manager'])
                 Route::get('/payments/{payment}', [ManagePaymentController::class, 'show'])->name('payments.show');
                 Route::put('/payments/{payment}/approve', [ManagePaymentController::class, 'approve'])->name('payments.approve');
                 Route::put('/payments/{payment}/reject', [ManagePaymentController::class, 'reject'])->name('payments.reject');
+                Route::put('/payments/{payment}/mark-paid', [ManagePaymentController::class, 'markPaid'])->name('payments.mark-paid');
                 Route::post('/payments/{payment}/resend', [ManagePaymentController::class, 'resend'])->name('payments.resend');
+
+                Route::get('/scan', [ScanController::class, 'index'])->name('scan.index');
+                Route::post('/scan', [ScanController::class, 'store'])->name('scan.store');
             });
     });
 
@@ -101,6 +108,7 @@ Route::middleware(['auth', 'role:resident'])
 
         Route::get('/invoices', [ResidentInvoiceController::class, 'index'])->name('invoices.index');
         Route::get('/invoices/{invoice}', [ResidentInvoiceController::class, 'show'])->name('invoices.show');
+        Route::get('/invoices/{invoice}/receipt', [ResidentInvoiceController::class, 'receipt'])->name('invoices.receipt');
         Route::post('/invoices/{invoice}/payments', [ResidentPaymentController::class, 'store'])->name('invoices.payments.store');
         Route::get('/payments/{payment}/proof', [ResidentPaymentController::class, 'proof'])->name('payments.proof');
 

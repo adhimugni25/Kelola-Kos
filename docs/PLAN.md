@@ -78,12 +78,12 @@ Selesai jika satu penghuni bisa dari unggah bukti sampai lunas, dan penghuni lai
 
 ## Fase 7 — QR dan email
 
-- [ ] Buat `payment_receipts` saat setujui: `public_code` + HMAC dari kunci env.
-- [ ] Halaman bukti dan email memuat QR yang sama.
-- [ ] Halaman scan khusus pengelola yang login.
-- [ ] Tanda salah: tolak tanpa data. Beda kos: tolak. Cocok: tampilkan transaksi.
-- [ ] Ubah status manual pada pembayaran yang ada, catat pengelola dan waktu.
-- [ ] Email tagihan terbit dan email bukti lunas memakai template yang sama dengan halaman.
+- [x] Buat `payment_receipts` saat setujui: `public_code` + HMAC dari kunci env.
+- [x] Halaman bukti dan email memuat QR yang sama.
+- [x] Halaman scan khusus pengelola yang login.
+- [x] Tanda salah: tolak tanpa data. Beda kos: tolak. Cocok: tampilkan transaksi.
+- [x] Ubah status manual pada pembayaran yang ada, catat pengelola dan waktu.
+- [x] Email tagihan terbit dan email bukti lunas memakai template yang sama dengan halaman.
 
 Selesai jika QR palsu ditolak dan pengelola kos lain tidak bisa membuka transaksi itu.
 

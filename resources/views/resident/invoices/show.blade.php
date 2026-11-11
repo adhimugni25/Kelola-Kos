@@ -88,6 +88,10 @@
                     @endif
                     . Bukti dan email dikirim ke {{ $invoice->resident->email }}.
                 </p>
+
+                <p style="margin:14px 0 0;">
+                    <a href="{{ route('resident.invoices.receipt', $invoice) }}" class="btn btn-primary">Lihat bukti + QR</a>
+                </p>
             </div>
         @elseif ($invoice->status->value === 'pending_review')
             <div class="glass" style="padding:20px;">

@@ -25,4 +25,12 @@ class PaymentReceipt extends Model
     {
         return $this->belongsTo(Payment::class);
     }
+
+    public function url(): string
+    {
+        return route('receipts.show', [
+            'receipt' => $this->public_code,
+            'sig' => $this->signature,
+        ]);
+    }
 }

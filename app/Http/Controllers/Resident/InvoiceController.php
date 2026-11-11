@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Resident;
 
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
+use App\Services\PaymentReceiptService;
+use App\Services\QrCodeService;
 use Illuminate\View\View;
 
 class InvoiceController extends Controller
@@ -33,6 +35,37 @@ class InvoiceController extends Controller
             'invoice' => $invoice,
             'latestPayment' => $invoice->payments->first(),
             'approvedPayment' => $invoice->payments->firstWhere('status', 'approved'),
+        ]);
+    }
+
+    public function receipt(
+        Invoice $invoice,
+        PaymentReceiptService $receipts,
+        QrCodeService $qr,
+    ): View {
+        abort_unless($invoice->resident->user_id === auth()->id(), 404);
+
+        $payment = $invoice->payments()
+            ->where('status', 'approved')
+            ->latest('reviewed_at')
+            ->first();
+
+        abort_unless($payment !== null, 404);
+
+        $receipt = $receipts->issue($payment);
+
+        $payment->load([
+            'invoice.items',
+            'invoice.kost',
+            'invoice.resident',
+            'reviewer',
+        ]);
+
+        return view('receipts.show', [
+            'receipt' => $receipt,
+            'payment' => $payment,
+            'qr' => $qr->dataUri($receipt->url()),
+            'backUrl' => route('resident.invoices.show', $invoice),
         ]);
     }
 }
