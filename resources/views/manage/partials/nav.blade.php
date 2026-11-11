@@ -5,5 +5,7 @@
     <a href="{{ route('manage.kosts.fields.index', $kost) }}" class="nav-link {{ request()->routeIs('manage.kosts.fields.*') ? 'active' : '' }}">Form Penghuni</a>
     <a href="{{ route('manage.kosts.payments.index', $kost) }}" class="nav-link {{ request()->routeIs('manage.kosts.payments.*') ? 'active' : '' }}">Pembayaran</a>
     <a href="{{ route('manage.kosts.scan.index', $kost) }}" class="nav-link {{ request()->routeIs('manage.kosts.scan.*') ? 'active' : '' }}">Scan QR</a>
+    <a href="{{ route('manage.kosts.imports.index', $kost) }}" class="nav-link {{ request()->routeIs('manage.kosts.imports.*') ? 'active' : '' }}">Impor</a>
+    <a href="{{ route('manage.kosts.reports.index', $kost) }}" class="nav-link {{ request()->routeIs('manage.kosts.reports.*') ? 'active' : '' }}">Laporan</a>
     <a href="{{ route('manage.kosts.edit', $kost) }}" class="nav-link {{ request()->routeIs('manage.kosts.edit') ? 'active' : '' }}">Data Kos</a>
 </div>

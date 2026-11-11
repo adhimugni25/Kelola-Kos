@@ -98,10 +98,10 @@ Selesai jika penjadwalan ganda menghasilkan periode yang sama tanpa duplikat.
 
 ## Fase 9 — Impor dan laporan
 
-- [ ] Impor CSV/XLSX untuk kamar, penghuni, tagihan. Pratinjau sebelum simpan.
-- [ ] Kode kamar tidak diubah. Tolak tipe file lain.
-- [ ] Laporan okupansi dan tagihan per periode.
-- [ ] Ekspor CSV dari query yang sama, tetap terfilter kos.
+- [x] Impor CSV/XLSX untuk kamar, penghuni, tagihan. Pratinjau sebelum simpan.
+- [x] Kode kamar tidak diubah. Tolak tipe file lain.
+- [x] Laporan okupansi dan tagihan per periode.
+- [x] Ekspor CSV dari query yang sama, tetap terfilter kos.
 
 Selesai jika file kos A yang diunggah pengelola B ditolak, dan ekspor tidak memuat kos lain.
 

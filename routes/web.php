@@ -5,9 +5,11 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Admin\ManagerController;
 use App\Http\Controllers\Manage\FacilityController;
+use App\Http\Controllers\Manage\ImportController;
 use App\Http\Controllers\Manage\KostController;
 use App\Http\Controllers\Manage\ManageHomeController;
 use App\Http\Controllers\Manage\PaymentController as ManagePaymentController;
+use App\Http\Controllers\Manage\ReportController;
 use App\Http\Controllers\Manage\ResidentFieldController;
 use App\Http\Controllers\Manage\RoomController;
 use App\Http\Controllers\Manage\ScanController;
@@ -86,6 +88,14 @@ Route::middleware(['auth', 'role:manager'])
 
                 Route::get('/scan', [ScanController::class, 'index'])->name('scan.index');
                 Route::post('/scan', [ScanController::class, 'store'])->name('scan.store');
+
+                Route::get('/imports', [ImportController::class, 'index'])->name('imports.index');
+                Route::post('/imports', [ImportController::class, 'store'])->name('imports.store');
+                Route::get('/imports/{import}', [ImportController::class, 'show'])->name('imports.show');
+                Route::post('/imports/{import}/confirm', [ImportController::class, 'confirm'])->name('imports.confirm');
+
+                Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+                Route::get('/reports/export', [ReportController::class, 'export'])->name('reports.export');
             });
     });
 
