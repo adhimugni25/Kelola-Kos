@@ -122,6 +122,71 @@ a {
     color: var(--text);
 }
 
+.theme-switch {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    flex: none;
+    height: 32px;
+    padding: 0;
+    position: relative;
+    width: 64px;
+}
+
+.theme-switch:focus-visible {
+    outline: 2px solid var(--accent-9);
+    outline-offset: 2px;
+}
+
+.theme-switch-icon {
+    color: var(--text-muted);
+    height: 16px;
+    opacity: 0.4;
+    pointer-events: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    transition: opacity 160ms ease, color 160ms ease;
+    width: 16px;
+    z-index: 1;
+}
+
+.theme-switch-sun {
+    color: var(--accent-contrast);
+    left: 8px;
+    opacity: 1;
+}
+
+.theme-switch-moon {
+    right: 8px;
+}
+
+.theme-switch-thumb {
+    background: var(--accent-9);
+    border-radius: 999px;
+    height: 24px;
+    left: 4px;
+    position: absolute;
+    top: 3px;
+    transition: transform 160ms ease;
+    width: 24px;
+}
+
+.dark .theme-switch-sun {
+    color: var(--text-muted);
+    opacity: 0.4;
+}
+
+.dark .theme-switch-moon {
+    color: var(--accent-contrast);
+    opacity: 1;
+}
+
+.dark .theme-switch-thumb {
+    transform: translateX(30px);
+}
+
 .page {
     margin: 0 auto;
     max-width: 1200px;

@@ -1,8 +1,22 @@
 const root = document.documentElement;
 
-for (const button of document.querySelectorAll('[data-theme-toggle]')) {
+const themeButtons = document.querySelectorAll('[data-theme-toggle]');
+
+function syncThemeButtons() {
+    const dark = root.classList.contains('dark');
+
+    for (const button of themeButtons) {
+        button.setAttribute('aria-checked', dark ? 'true' : 'false');
+        button.setAttribute('aria-label', dark ? 'Mode terang' : 'Mode gelap');
+    }
+}
+
+syncThemeButtons();
+
+for (const button of themeButtons) {
     button.addEventListener('click', () => {
         const dark = root.classList.toggle('dark');
         localStorage.setItem('theme', dark ? 'dark' : 'light');
+        syncThemeButtons();
     });
 }
