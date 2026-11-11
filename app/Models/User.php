@@ -55,4 +55,13 @@ class User extends Authenticatable
     {
         return $this->role === UserRole::Resident;
     }
+
+    public function homeUrl(): string
+    {
+        return match ($this->role) {
+            UserRole::SuperAdmin => route('admin.managers.index'),
+            UserRole::Manager => route('manage.dashboard'),
+            UserRole::Resident => route('resident.dashboard'),
+        };
+    }
 }
