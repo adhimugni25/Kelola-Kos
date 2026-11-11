@@ -28,6 +28,9 @@
         <nav class="nav">
             @auth
                 <a href="{{ auth()->user()->homeUrl() }}" class="nav-link">Dasbor</a>
+                @if (auth()->user()->isResident())
+                    <a href="{{ route('resident.invoices.index') }}" class="nav-link">Tagihan</a>
+                @endif
                 <a href="{{ route('password.edit') }}" class="nav-link">Ubah Sandi</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf

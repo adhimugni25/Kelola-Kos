@@ -36,8 +36,9 @@
 
         <div class="glass" style="padding: 20px;">
             <h2 style="font-size:18px;margin:0 0 8px;">Langkah berikutnya</h2>
-            <p class="note">Tambahkan kamar beserta harga dan fasilitasnya. Tagihan dan pembayaran masuk menyusul setelah sewa pertama dibuat.</p>
+            <p class="note">Tambahkan kamar beserta harga dan fasilitasnya. Tagihan pertama dibuat otomatis saat penghuni menyelesaikan pemesanan.</p>
             <a href="{{ route('manage.kosts.rooms.index', $kost) }}" class="btn btn-primary" style="margin-top:12px;">Kelola kamar</a>
+            <a href="{{ route('manage.kosts.payments.index', $kost) }}" class="btn btn-secondary" style="margin-top:12px;">Tinjau pembayaran</a>
         </div>
     </div>
 </x-layout>

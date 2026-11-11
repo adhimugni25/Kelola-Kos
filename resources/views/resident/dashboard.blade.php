@@ -58,6 +58,43 @@
                     </div>
                 @endif
 
+                <h3 style="font-size:16px;margin:18px 0 8px;">Tagihan</h3>
+
+                @if ($profile->invoices->isEmpty())
+                    <p class="note" style="margin:0;">Belum ada tagihan.</p>
+                @else
+                    <div style="overflow-x:auto;">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Periode</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($profile->invoices as $invoice)
+                                    <tr>
+                                        <td class="mono">{{ $invoice->period }}</td>
+                                        <td class="mono">Rp{{ number_format($invoice->total(), 0, ',', '.') }}</td>
+                                        <td>
+                                            <span class="chip {{ $invoice->isPaid() ? 'chip-paid' : '' }} {{ $invoice->status->value === 'rejected' ? 'chip-danger' : '' }}">
+                                                {{ $invoice->status->label() }}
+                                            </span>
+                                        </td>
+                                        <td class="actions">
+                                            <a href="{{ route('resident.invoices.show', $invoice) }}" class="nav-link">
+                                                {{ $invoice->isPaid() ? 'Buka' : 'Bayar' }}
+                                            </a>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+
                 <h3 style="font-size:16px;margin:18px 0 8px;">Langganan pribadi</h3>
 
                 @if ($profile->subscriptions->isEmpty())

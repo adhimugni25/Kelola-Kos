@@ -19,6 +19,8 @@ class DashboardController extends Controller
                 'leases.room',
                 'subscriptions' => fn ($query) => $query->orderBy('start_month'),
                 'subscriptions.service',
+                'invoices' => fn ($query) => $query->orderByDesc('period'),
+                'invoices.items',
             ])
             ->get();
 

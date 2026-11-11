@@ -66,13 +66,13 @@ Selesai jika kos A wajib NIK, kos B wajib foto KTP, kos C tanpa isian tambahan, 
 
 ## Fase 6 — Tagihan dan pembayaran
 
-- [ ] Tagihan pertama saat pesan: `monthly` atau `upfront`.
-- [ ] `invoices` unik per `(resident_id, period)`, total dari `invoice_items`.
-- [ ] Tagihan layanan saja tanpa baris kamar.
-- [ ] Unggah foto bukti, status `pending_review`.
-- [ ] Pengelola menyetujui atau menolak. Setujui hanya sekali.
-- [ ] Setujui: status lunas, kirim email bukti.
-- [ ] Email gagal tidak membatalkan lunas. Ada kirim ulang.
+- [x] Tagihan pertama saat pesan: `monthly` atau `upfront`.
+- [x] `invoices` unik per `(resident_id, period)`, total dari `invoice_items`.
+- [x] Tagihan layanan saja tanpa baris kamar.
+- [x] Unggah foto bukti, status `pending_review`.
+- [x] Pengelola menyetujui atau menolak. Setujui hanya sekali.
+- [x] Setujui: status lunas, kirim email bukti.
+- [x] Email gagal tidak membatalkan lunas. Ada kirim ulang.
 
 Selesai jika satu penghuni bisa dari unggah bukti sampai lunas, dan penghuni lain tidak melihat tagihan itu.
 

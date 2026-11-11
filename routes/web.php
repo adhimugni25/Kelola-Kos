@@ -7,12 +7,15 @@ use App\Http\Controllers\Admin\ManagerController;
 use App\Http\Controllers\Manage\FacilityController;
 use App\Http\Controllers\Manage\KostController;
 use App\Http\Controllers\Manage\ManageHomeController;
+use App\Http\Controllers\Manage\PaymentController as ManagePaymentController;
 use App\Http\Controllers\Manage\ResidentFieldController;
 use App\Http\Controllers\Manage\RoomController;
 use App\Http\Controllers\PublicSite\KostController as PublicKostController;
 use App\Http\Controllers\Resident\BookingController;
 use App\Http\Controllers\Resident\DashboardController as ResidentDashboardController;
 use App\Http\Controllers\Resident\DocumentController;
+use App\Http\Controllers\Resident\InvoiceController as ResidentInvoiceController;
+use App\Http\Controllers\Resident\PaymentController as ResidentPaymentController;
 use App\Http\Controllers\Resident\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
@@ -69,6 +72,13 @@ Route::middleware(['auth', 'role:manager'])
                 Route::delete('/services/{service}', [FacilityController::class, 'destroyService'])->name('services.destroy');
 
                 Route::resource('fields', ResidentFieldController::class)->except(['show', 'create', 'edit']);
+
+                Route::get('/payments', [ManagePaymentController::class, 'index'])->name('payments.index');
+                Route::get('/payments/{payment}/proof', [ManagePaymentController::class, 'proof'])->name('payments.proof');
+                Route::get('/payments/{payment}', [ManagePaymentController::class, 'show'])->name('payments.show');
+                Route::put('/payments/{payment}/approve', [ManagePaymentController::class, 'approve'])->name('payments.approve');
+                Route::put('/payments/{payment}/reject', [ManagePaymentController::class, 'reject'])->name('payments.reject');
+                Route::post('/payments/{payment}/resend', [ManagePaymentController::class, 'resend'])->name('payments.resend');
             });
     });
 
@@ -88,6 +98,11 @@ Route::middleware(['auth', 'role:resident'])
         Route::post('/book/{kost}/period', [BookingController::class, 'storePeriod'])->name('book.period.store');
         Route::get('/book/{kost}/review', [BookingController::class, 'review'])->name('book.review');
         Route::post('/book/{kost}/confirm', [BookingController::class, 'confirm'])->name('book.confirm');
+
+        Route::get('/invoices', [ResidentInvoiceController::class, 'index'])->name('invoices.index');
+        Route::get('/invoices/{invoice}', [ResidentInvoiceController::class, 'show'])->name('invoices.show');
+        Route::post('/invoices/{invoice}/payments', [ResidentPaymentController::class, 'store'])->name('invoices.payments.store');
+        Route::get('/payments/{payment}/proof', [ResidentPaymentController::class, 'proof'])->name('payments.proof');
 
         Route::post('/subscriptions', [SubscriptionController::class, 'store'])->name('subscriptions.store');
         Route::put('/subscriptions/{subscription}/stop', [SubscriptionController::class, 'stop'])->name('subscriptions.stop');

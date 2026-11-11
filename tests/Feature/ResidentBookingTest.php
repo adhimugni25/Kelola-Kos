@@ -92,7 +92,7 @@ class ResidentBookingTest extends TestCase
             ->assertSee('WiFi');
 
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/confirm")
-            ->assertRedirect('/resident');
+            ->assertRedirectContains('/resident/invoices/');
 
         $profile = Resident::where('kost_id', $kost->id)->where('user_id', $resident->id)->firstOrFail();
         $lease = $profile->leases()->firstOrFail();
@@ -152,7 +152,7 @@ class ResidentBookingTest extends TestCase
             'duration_months' => 1,
             'pay_mode' => 'upfront',
         ]);
-        $this->actingAs($resident)->post("/resident/book/{$kost->id}/confirm")->assertRedirect('/resident');
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/confirm")->assertRedirectContains('/resident/invoices/');
 
         $value = ResidentFieldValue::query()
             ->whereHas('resident', fn ($query) => $query
@@ -183,7 +183,7 @@ class ResidentBookingTest extends TestCase
             'duration_months' => 1,
             'pay_mode' => 'monthly',
         ]);
-        $this->actingAs($resident)->post("/resident/book/{$kost->id}/confirm")->assertRedirect('/resident');
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/confirm")->assertRedirectContains('/resident/invoices/');
 
         $second = $this->residentUser(['email' => 'kedua@example.test']);
         $this->identity($second, $kost);

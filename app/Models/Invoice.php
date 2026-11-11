@@ -53,6 +53,15 @@ class Invoice extends Model
 
     public function total(): int
     {
+        if ($this->relationLoaded('items')) {
+            return (int) $this->items->sum('amount');
+        }
+
         return (int) $this->items()->sum('amount');
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->status === InvoiceStatus::Paid;
     }
 }

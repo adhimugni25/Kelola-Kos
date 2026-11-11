@@ -10,6 +10,7 @@ use App\Models\Kost;
 use App\Models\Lease;
 use App\Models\Resident;
 use App\Models\Room;
+use App\Services\InvoiceGenerator;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -304,7 +305,9 @@ class BookingController extends Controller
         $start = now()->startOfDay();
         $end = $start->copy()->addMonthsNoOverflow($draft['duration_months'])->subDay();
 
-        DB::transaction(function () use ($kost, $draft, $user, $start, $end): void {
+        $invoice = null;
+
+        DB::transaction(function () use ($kost, $draft, $user, $start, $end, &$invoice): void {
             $room = Room::query()
                 ->whereKey($draft['room_id'])
                 ->where('kost_id', $kost->id)
@@ -349,7 +352,7 @@ class BookingController extends Controller
                 );
             }
 
-            Lease::create([
+            $lease = Lease::create([
                 'kost_id' => $kost->id,
                 'room_id' => $room->id,
                 'resident_id' => $resident->id,
@@ -374,14 +377,20 @@ class BookingController extends Controller
                 ]);
             }
 
+            $invoice = app(InvoiceGenerator::class)->createForLease(
+                $lease,
+                $start->copy()->startOfMonth(),
+                now()->addDays(7),
+            );
+
             $room->update(['status' => RoomStatus::Booked]);
         });
 
         session()->forget('booking');
 
         return redirect()
-            ->route('resident.dashboard')
-            ->with('status', 'Pesanan tersimpan. Kamar menunggu pembayaran pertama.');
+            ->route('resident.invoices.show', $invoice)
+            ->with('status', 'Pesanan tersimpan. Bayar tagihan pertama untuk mengaktifkan sewa.');
     }
 
     private function ensurePublic(Kost $kost): void
