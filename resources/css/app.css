@@ -339,3 +339,51 @@ a {
 .table .actions form {
     margin: 0;
 }
+
+.steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+}
+
+.step {
+    align-items: center;
+    color: var(--text-faint);
+    display: flex;
+    font-size: 13px;
+    gap: 6px;
+}
+
+.step-number {
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 600;
+    height: 22px;
+    justify-content: center;
+    width: 22px;
+}
+
+.step-current {
+    color: var(--text);
+}
+
+.step-current .step-number {
+    background: var(--accent-9);
+    border-color: transparent;
+    color: var(--accent-contrast);
+}
+
+.step-done {
+    color: var(--text-muted);
+}
+
+.step-done .step-number {
+    border-color: var(--accent-11);
+    color: var(--accent-11);
+}

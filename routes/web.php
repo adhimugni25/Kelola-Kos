@@ -10,6 +10,10 @@ use App\Http\Controllers\Manage\ManageHomeController;
 use App\Http\Controllers\Manage\ResidentFieldController;
 use App\Http\Controllers\Manage\RoomController;
 use App\Http\Controllers\PublicSite\KostController as PublicKostController;
+use App\Http\Controllers\Resident\BookingController;
+use App\Http\Controllers\Resident\DashboardController as ResidentDashboardController;
+use App\Http\Controllers\Resident\DocumentController;
+use App\Http\Controllers\Resident\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicKostController::class, 'index'])->name('home');
@@ -72,5 +76,21 @@ Route::middleware(['auth', 'role:resident'])
     ->prefix('resident')
     ->name('resident.')
     ->group(function () {
-        Route::view('/', 'resident.dashboard')->name('dashboard');
+        Route::get('/', [ResidentDashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/book/{kost}', [BookingController::class, 'identity'])->name('book.identity');
+        Route::post('/book/{kost}/identity', [BookingController::class, 'storeIdentity'])->name('book.identity.store');
+        Route::get('/book/{kost}/room', [BookingController::class, 'room'])->name('book.room');
+        Route::post('/book/{kost}/room', [BookingController::class, 'storeRoom'])->name('book.room.store');
+        Route::get('/book/{kost}/services', [BookingController::class, 'services'])->name('book.services');
+        Route::post('/book/{kost}/services', [BookingController::class, 'storeServices'])->name('book.services.store');
+        Route::get('/book/{kost}/period', [BookingController::class, 'period'])->name('book.period');
+        Route::post('/book/{kost}/period', [BookingController::class, 'storePeriod'])->name('book.period.store');
+        Route::get('/book/{kost}/review', [BookingController::class, 'review'])->name('book.review');
+        Route::post('/book/{kost}/confirm', [BookingController::class, 'confirm'])->name('book.confirm');
+
+        Route::post('/subscriptions', [SubscriptionController::class, 'store'])->name('subscriptions.store');
+        Route::put('/subscriptions/{subscription}/stop', [SubscriptionController::class, 'stop'])->name('subscriptions.stop');
+
+        Route::get('/documents/{fieldValue}', [DocumentController::class, 'show'])->name('documents.show');
     });

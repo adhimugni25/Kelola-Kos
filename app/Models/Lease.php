@@ -4,9 +4,11 @@ namespace App\Models;
 
 use App\Enums\LeaseStatus;
 use App\Enums\PayMode;
+use App\Enums\RoomStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class Lease extends Model
 {
@@ -50,5 +52,29 @@ class Lease extends Model
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);
+    }
+
+    public function activate(): void
+    {
+        DB::transaction(function (): void {
+            $this->update(['status' => LeaseStatus::Active]);
+            $this->room()->update(['status' => RoomStatus::Occupied]);
+        });
+    }
+
+    public function end(): void
+    {
+        DB::transaction(function (): void {
+            $this->update(['status' => LeaseStatus::Ended]);
+
+            $hasOtherActiveLease = $this->room->leases()
+                ->where('status', LeaseStatus::Active->value)
+                ->whereKeyNot($this->id)
+                ->exists();
+
+            if (! $hasOtherActiveLease) {
+                $this->room()->update(['status' => RoomStatus::Available]);
+            }
+        });
     }
 }

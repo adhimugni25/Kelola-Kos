@@ -55,12 +55,12 @@ Selesai jika pengunjung tanpa login hanya melihat kos yang memilih tampil.
 
 ## Fase 5 — Penghuni, sewa, langganan
 
-- [ ] Penghuni mengisi identitas sesuai form kos (NIK, foto KTP, atau tanpa tambahan).
-- [ ] File KTP ke disk privat, diakses lewat controller berizin.
-- [ ] Alur pesan 5 langkah: identitas, kamar, layanan, durasi, cara bayar.
-- [ ] Simpan `leases` dan `service_subscriptions`.
-- [ ] Kamar berubah status saat sewa aktif.
-- [ ] Penghuni melihat dan mengubah langganannya (mulai/berhenti bulan depan).
+- [x] Penghuni mengisi identitas sesuai form kos (NIK, foto KTP, atau tanpa tambahan).
+- [x] File KTP ke disk privat, diakses lewat controller berizin.
+- [x] Alur pesan 5 langkah: identitas, kamar, layanan, durasi, cara bayar.
+- [x] Simpan `leases` dan `service_subscriptions`.
+- [x] Kamar berubah status saat sewa aktif.
+- [x] Penghuni melihat dan mengubah langganannya (mulai/berhenti bulan depan).
 
 Selesai jika kos A wajib NIK, kos B wajib foto KTP, kos C tanpa isian tambahan, ketiganya jalan.
 

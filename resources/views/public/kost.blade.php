@@ -20,7 +20,11 @@
                     <a href="{{ route('register') }}" class="btn btn-primary btn-block">Daftar sebagai penghuni</a>
                     <a href="{{ route('login') }}" class="btn btn-secondary btn-block" style="margin-top:8px;">Masuk</a>
                 @else
-                    <a href="{{ auth()->user()->homeUrl() }}" class="btn btn-secondary btn-block">Buka dasbor</a>
+                    @if (auth()->user()->isResident())
+                        <a href="{{ route('resident.book.identity', $kost) }}" class="btn btn-primary btn-block">Pesan kamar</a>
+                    @else
+                        <a href="{{ auth()->user()->homeUrl() }}" class="btn btn-secondary btn-block">Buka dasbor</a>
+                    @endif
                 @endguest
                 <p class="note" style="margin:10px 0 0;">Pemesanan kamar dilakukan setelah masuk. Tidak ada pembayaran di halaman ini.</p>
             </div>
