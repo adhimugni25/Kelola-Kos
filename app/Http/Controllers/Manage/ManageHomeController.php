@@ -11,7 +11,7 @@ class ManageHomeController extends Controller
 {
     public function index(Request $request): View|RedirectResponse
     {
-        $kosts = $request->user()->kosts()->orderBy('name')->get();
+        $kosts = $request->user()->kosts()->with('subscriptions')->orderBy('name')->get();
 
         if ($kosts->count() === 1) {
             return redirect()->route('manage.kosts.show', $kosts->first());

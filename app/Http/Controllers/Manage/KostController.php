@@ -37,6 +37,8 @@ class KostController extends Controller
 
         return view('manage.kosts.show', [
             'kost' => $kost,
+            'subscription' => $kost->currentSubscription(),
+            'latestSubscription' => $kost->latestSubscription(),
             'unpaidInvoices' => $kost->invoices()->whereIn('status', [
                 InvoiceStatusEnum::Unpaid->value,
                 InvoiceStatusEnum::PendingReview->value,

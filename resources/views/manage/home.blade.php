@@ -48,6 +48,13 @@
                         <div class="stat-label">{{ $kost->gender_policy->label() }}</div>
                         <div style="font-size:18px;font-weight:600;margin-top:6px;">{{ $kost->name }}</div>
                         <div class="note" style="margin-top:6px;">{{ $kost->address }}</div>
+                        <div class="note" style="margin-top:8px;">
+                            @if ($subscription = $kost->currentSubscription())
+                                Aktif sampai {{ $subscription->ends_on->format('d/m/Y') }}
+                            @else
+                                Belum ada langganan
+                            @endif
+                        </div>
                     </a>
                 @endforeach
             </div>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\KostController as AdminKostController;
 use App\Http\Controllers\Admin\ManagerController;
 use App\Http\Controllers\Admin\PaymentChannelController as AdminPaymentChannelController;
 use App\Http\Controllers\Admin\PlanOrderController as AdminPlanOrderController;
@@ -71,6 +72,7 @@ Route::middleware(['auth', 'role:super_admin'])
     ->name('admin.')
     ->group(function () {
         Route::resource('managers', ManagerController::class)->except(['show', 'destroy']);
+        Route::get('kosts', [AdminKostController::class, 'index'])->name('kosts.index');
         Route::resource('channels', AdminPaymentChannelController::class)->except(['show', 'destroy']);
         Route::put('channels/{channel}/deactivate', [AdminPaymentChannelController::class, 'deactivate'])
             ->name('channels.deactivate');
