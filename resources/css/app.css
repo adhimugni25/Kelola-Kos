@@ -453,156 +453,43 @@ a {
     color: var(--accent-11);
 }
 
-/* Halaman pemilik kos */
-
-.landing-hero {
-    margin-bottom: 32px;
-    padding: 32px;
+/* Halaman awal */
+.landing-glow {
+    background: radial-gradient(circle, color-mix(in srgb, var(--accent-9) 30%, transparent), transparent 68%);
 }
 
-.landing-hero .page-subtitle {
-    margin-bottom: 20px;
-    max-width: 60ch;
+.landing-grid {
+    background-image:
+        linear-gradient(to right, var(--line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 78%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.5), transparent 78%);
+    opacity: 0.45;
 }
 
-.landing-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+.landing-card-cover {
+    background:
+        radial-gradient(120% 120% at 0% 0%, color-mix(in srgb, var(--accent-9) 26%, transparent), transparent 60%),
+        linear-gradient(135deg, var(--panel), var(--panel-hover));
 }
 
-.landing-section {
-    margin-bottom: 40px;
-    scroll-margin-top: 80px;
-}
-
-.landing-heading {
-    font-size: 24px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    line-height: 1.3;
-    margin: 0 0 8px;
-}
-
-.landing-services {
-    display: grid;
-    gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-}
-
-.landing-card {
-    padding: 20px;
-}
-
-.landing-card-title {
-    font-size: 16px;
-    font-weight: 600;
-    margin: 0;
-}
-
-.landing-plans {
-    display: grid;
-    gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    margin-bottom: 24px;
-}
-
-.plan-card {
-    display: flex;
-    flex-direction: column;
-    padding: 24px;
-}
-
-.plan-card .btn {
-    margin-top: auto;
-}
-
-.landing-steps {
-    margin-bottom: 0;
-}
-
-.landing-faq {
-    display: grid;
-    gap: 10px;
-}
-
-.faq-item {
-    padding: 14px 18px;
-}
-
-.faq-item summary {
-    cursor: pointer;
-    font-weight: 600;
-    list-style-position: inside;
-}
-
-.faq-item summary:focus-visible {
-    outline: 2px solid var(--accent-9);
-    outline-offset: 2px;
-}
-
-.faq-item p {
-    margin: 10px 0 0;
-}
-
-.landing-contact {
-    padding: 20px;
-}
-
-.landing-contact-link {
-    color: var(--accent-11);
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.landing-contact-link:hover {
-    text-decoration: underline;
-}
-
-.landing-contact-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 14px;
-}
-
-.site-footer {
-    border-top: 1px solid var(--line);
-    display: grid;
-    gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    margin-top: 48px;
-    padding: 28px 0 0;
-}
-
-.site-footer-contact {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.site-footer-contact a {
-    color: var(--text-muted);
-    font-size: 14px;
-    text-decoration: none;
-}
-
-.site-footer-contact a:hover {
-    color: var(--text);
-    text-decoration: underline;
-}
-
-.site-footer-copy {
-    grid-column: 1 / -1;
-    margin: 0;
+details[open] .landing-faq-icon {
+    transform: rotate(45deg);
 }
 
 @media (max-width: 640px) {
-    .landing-hero {
-        padding: 24px;
+    .topbar {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 16px;
     }
 
-    .landing-heading {
-        font-size: 21px;
+    .nav {
+        gap: 4px;
+    }
+
+    .nav-link {
+        padding: 8px;
     }
 }
