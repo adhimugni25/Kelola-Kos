@@ -13,6 +13,7 @@ class Payment extends Model
         'kost_id',
         'invoice_id',
         'resident_id',
+        'payment_channel_id',
         'method',
         'proof_path',
         'status',
@@ -52,5 +53,10 @@ class Payment extends Model
     public function receipt(): HasOne
     {
         return $this->hasOne(PaymentReceipt::class);
+    }
+
+    public function paymentChannel(): BelongsTo
+    {
+        return $this->belongsTo(PaymentChannel::class);
     }
 }

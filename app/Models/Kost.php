@@ -74,6 +74,11 @@ class Kost extends Model
         return $this->hasMany(Payment::class);
     }
 
+    public function paymentChannels(): HasMany
+    {
+        return $this->hasMany(PaymentChannel::class);
+    }
+
     public function imports(): HasMany
     {
         return $this->hasMany(Import::class);
