@@ -41,6 +41,11 @@ class User extends Authenticatable
         return $this->hasMany(Resident::class);
     }
 
+    public function planOrders(): HasMany
+    {
+        return $this->hasMany(PlanOrder::class);
+    }
+
     public function isSuperAdmin(): bool
     {
         return $this->role === UserRole::SuperAdmin;

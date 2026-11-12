@@ -79,6 +79,35 @@ class Kost extends Model
         return $this->hasMany(PaymentChannel::class);
     }
 
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(KostSubscription::class);
+    }
+
+    public function currentSubscription(): ?KostSubscription
+    {
+        if ($this->relationLoaded('subscriptions')) {
+            return $this->subscriptions
+                ->filter(fn (KostSubscription $subscription) => $subscription->ends_on->gte(today()))
+                ->sortByDesc('ends_on')
+                ->first();
+        }
+
+        return $this->subscriptions()
+            ->where('ends_on', '>=', today())
+            ->orderByDesc('ends_on')
+            ->first();
+    }
+
+    public function latestSubscription(): ?KostSubscription
+    {
+        if ($this->relationLoaded('subscriptions')) {
+            return $this->subscriptions->sortByDesc('ends_on')->first();
+        }
+
+        return $this->subscriptions()->orderByDesc('ends_on')->first();
+    }
+
     public function imports(): HasMany
     {
         return $this->hasMany(Import::class);
