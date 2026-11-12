@@ -9,6 +9,7 @@ use App\Http\Controllers\Manage\FacilityController;
 use App\Http\Controllers\Manage\ImportController;
 use App\Http\Controllers\Manage\KostController;
 use App\Http\Controllers\Manage\ManageHomeController;
+use App\Http\Controllers\Manage\PaymentChannelController as ManagePaymentChannelController;
 use App\Http\Controllers\Manage\PaymentController as ManagePaymentController;
 use App\Http\Controllers\Manage\ReportController;
 use App\Http\Controllers\Manage\ResidentFieldController;
@@ -81,6 +82,13 @@ Route::middleware(['auth', 'role:manager'])
                 Route::delete('/services/{service}', [FacilityController::class, 'destroyService'])->name('services.destroy');
 
                 Route::resource('fields', ResidentFieldController::class)->except(['show', 'create', 'edit']);
+
+                Route::get('/channels', [ManagePaymentChannelController::class, 'index'])->name('channels.index');
+                Route::get('/channels/create', [ManagePaymentChannelController::class, 'create'])->name('channels.create');
+                Route::post('/channels', [ManagePaymentChannelController::class, 'store'])->name('channels.store');
+                Route::get('/channels/{channel}/edit', [ManagePaymentChannelController::class, 'edit'])->name('channels.edit');
+                Route::put('/channels/{channel}', [ManagePaymentChannelController::class, 'update'])->name('channels.update');
+                Route::put('/channels/{channel}/deactivate', [ManagePaymentChannelController::class, 'deactivate'])->name('channels.deactivate');
 
                 Route::get('/payments', [ManagePaymentController::class, 'index'])->name('payments.index');
                 Route::get('/payments/{payment}/proof', [ManagePaymentController::class, 'proof'])->name('payments.proof');

@@ -7,6 +7,7 @@ use App\Models\PaymentChannel;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class PaymentChannelTest extends TestCase
@@ -93,5 +94,64 @@ class PaymentChannelTest extends TestCase
         $manager = User::factory()->create(['role' => 'manager']);
 
         $this->actingAs($manager)->get('/admin/channels')->assertForbidden();
+    }
+
+    private function kostWithManager(User $manager, string $name = 'Kos Melati'): Kost
+    {
+        $kost = Kost::create([
+            'name' => $name,
+            'slug' => Str::slug($name).'-'.uniqid(),
+            'address' => 'Jl. Melati 1',
+            'gender_policy' => 'mixed',
+            'is_public' => true,
+        ]);
+
+        $kost->managers()->attach($manager);
+
+        return $kost;
+    }
+
+    public function test_manager_creates_channel_for_own_kost(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager']);
+        $kost = $this->kostWithManager($manager);
+
+        $this->actingAs($manager)->post("/manage/kosts/{$kost->id}/channels", [
+            'type' => 'ewallet',
+            'label' => 'DANA Kos Melati',
+            'provider' => 'DANA',
+            'account_name' => 'Siti',
+            'account_number' => '08123456789',
+            'is_active' => '1',
+            'sort_order' => 1,
+        ])->assertRedirect("/manage/kosts/{$kost->id}/channels");
+
+        $this->assertDatabaseHas('payment_channels', [
+            'kost_id' => $kost->id,
+            'label' => 'DANA Kos Melati',
+        ]);
+    }
+
+    public function test_manager_cannot_touch_channel_of_another_kost(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager']);
+        $kostA = $this->kostWithManager($manager, 'Kos A');
+        $kostB = $this->kostWithManager(User::factory()->create(['role' => 'manager']), 'Kos B');
+
+        $channelB = PaymentChannel::create([
+            'kost_id' => $kostB->id,
+            'type' => 'bank_transfer',
+            'label' => 'Kanal B',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($manager)
+            ->put("/manage/kosts/{$kostA->id}/channels/{$channelB->id}", [
+                'type' => 'bank_transfer',
+                'label' => 'Diubah',
+            ])
+            ->assertNotFound();
+
+        $this->assertSame('Kanal B', $channelB->fresh()->label);
     }
 }
