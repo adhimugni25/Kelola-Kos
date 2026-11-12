@@ -4,12 +4,17 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\PlanOrderStatus;
 use App\Http\Controllers\Controller;
+use App\Mail\PlanOrderApprovedMail;
 use App\Models\AccountActivation;
 use App\Models\PlanOrder;
+use App\Services\PlanOrderApproval;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 class PlanOrderController extends Controller
 {
@@ -53,5 +58,32 @@ class PlanOrderController extends Controller
         abort_unless(Storage::disk('local')->exists($order->proof_path), 404);
 
         return Storage::disk('local')->download($order->proof_path);
+    }
+
+    public function approve(Request $request, PlanOrder $order, PlanOrderApproval $approval): RedirectResponse
+    {
+        $result = $approval->approve($order, $request->user());
+
+        if ($result === null) {
+            return redirect()
+                ->route('admin.orders.show', $order)
+                ->with('status', 'Pesanan ini sudah disetujui.');
+        }
+
+        try {
+            Mail::to($result['order']->email)->send(
+                new PlanOrderApprovedMail($result['order'], $result['token'], $result['expires_at'])
+            );
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return redirect()
+                ->route('admin.orders.show', $order)
+                ->with('warning', 'Pesanan disetujui, tetapi email aktivasi gagal dikirim. Gunakan kirim ulang.');
+        }
+
+        return redirect()
+            ->route('admin.orders.show', $order)
+            ->with('status', 'Pesanan disetujui. Email aktivasi dikirim ke '.$result['order']->email.'.');
     }
 }

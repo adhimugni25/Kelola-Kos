@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Enums\PlanOrderStatus;
+use App\Enums\UserRole;
+use App\Mail\PlanOrderApprovedMail;
 use App\Mail\PlanOrderReceivedMail;
 use App\Models\AccountActivation;
 use App\Models\Kost;
@@ -275,5 +277,74 @@ class PlanOrderTest extends TestCase
 
         $this->actingAs($manager)->get('/admin/orders')->assertForbidden();
         $this->actingAs($manager)->get("/admin/orders/{$order->id}/proof")->assertForbidden();
+    }
+
+    public function test_approval_creates_manager_kost_activation_and_sends_email(): void
+    {
+        Mail::fake();
+
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        $order = $this->submittedOrder();
+
+        $this->actingAs($admin)
+            ->put("/admin/orders/{$order->id}/approve")
+            ->assertRedirect("/admin/orders/{$order->id}");
+
+        $manager = User::where('email', 'siti@example.test')->firstOrFail();
+
+        $this->assertSame(UserRole::Manager, $manager->role);
+        $this->assertNotNull($manager->kosts()->first());
+
+        $order->refresh();
+
+        $this->assertSame(PlanOrderStatus::Approved, $order->status);
+        $this->assertSame($manager->id, $order->user_id);
+        $this->assertNotNull($order->kost_id);
+        $this->assertDatabaseHas('kost_managers', [
+            'kost_id' => $order->kost_id,
+            'user_id' => $manager->id,
+        ]);
+        $this->assertDatabaseCount('account_activations', 1);
+        Mail::assertSent(PlanOrderApprovedMail::class);
+    }
+
+    public function test_double_approval_does_not_duplicate_user_or_kost(): void
+    {
+        Mail::fake();
+
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        $order = $this->submittedOrder();
+
+        $this->actingAs($admin)->put("/admin/orders/{$order->id}/approve")->assertRedirect();
+        $this->actingAs($admin)->put("/admin/orders/{$order->id}/approve")->assertRedirect();
+
+        $this->assertSame(1, User::where('email', 'siti@example.test')->count());
+        $this->assertSame(1, Kost::where('name', 'Kos Melati')->count());
+        $this->assertSame(1, AccountActivation::count());
+    }
+
+    public function test_approval_refuses_existing_email_without_changing_account(): void
+    {
+        Mail::fake();
+
+        $admin = User::factory()->create(['role' => 'super_admin']);
+
+        $existing = User::factory()->create([
+            'email' => 'siti@example.test',
+            'role' => 'resident',
+            'password' => 'SandiLama123',
+        ]);
+        $oldHash = $existing->password;
+
+        $order = $this->submittedOrder();
+
+        $this->actingAs($admin)
+            ->put("/admin/orders/{$order->id}/approve")
+            ->assertSessionHasErrors('email');
+
+        $this->assertSame($oldHash, $existing->fresh()->password);
+        $this->assertSame(UserRole::Resident, $existing->fresh()->role);
+        $this->assertSame(PlanOrderStatus::Submitted, $order->fresh()->status);
+        $this->assertNull($order->fresh()->user_id);
     }
 }

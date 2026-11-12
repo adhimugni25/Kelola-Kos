@@ -2,13 +2,12 @@
 
 namespace App\Http\Controllers\Manage;
 
-use App\Http\Controllers\Controller;
 use App\Enums\InvoiceStatus as InvoiceStatusEnum;
 use App\Enums\PaymentStatus;
+use App\Http\Controllers\Controller;
 use App\Models\Kost;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -18,7 +17,7 @@ class KostController extends Controller
     {
         $data = $this->validated($request);
 
-        $data['slug'] = $this->uniqueSlug($data['name']);
+        $data['slug'] = Kost::uniqueSlug($data['name']);
         $data['is_public'] = $request->boolean('is_public');
 
         $kost = Kost::create($data);
@@ -80,19 +79,5 @@ class KostController extends Controller
             'bank_account_name' => ['nullable', 'string', 'max:120'],
             'bank_account_number' => ['nullable', 'string', 'max:40'],
         ]);
-    }
-
-    private function uniqueSlug(string $name): string
-    {
-        $base = Str::slug($name) ?: 'kos';
-        $slug = $base;
-        $suffix = 2;
-
-        while (Kost::where('slug', $slug)->exists()) {
-            $slug = "{$base}-{$suffix}";
-            $suffix++;
-        }
-
-        return $slug;
     }
 }

@@ -6,9 +6,24 @@ use App\Enums\GenderPolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Kost extends Model
 {
+    public static function uniqueSlug(string $name): string
+    {
+        $base = Str::slug($name) ?: 'kos';
+        $slug = $base;
+        $suffix = 2;
+
+        while (static::query()->where('slug', $slug)->exists()) {
+            $slug = "{$base}-{$suffix}";
+            $suffix++;
+        }
+
+        return $slug;
+    }
+
     protected $fillable = [
         'name',
         'slug',

@@ -24,6 +24,14 @@
             <p class="status">{{ session('status') }}</p>
         @endif
 
+        @if (session('warning'))
+            <p class="status" style="border-color: var(--danger); color: var(--danger);">{{ session('warning') }}</p>
+        @endif
+
+        @if ($errors->any())
+            <p class="status" style="border-color: var(--danger); color: var(--danger);">{{ $errors->first() }}</p>
+        @endif
+
         <div class="glass" style="padding:20px;margin-bottom:16px;">
             <h2 style="font-size:18px;margin:0 0 10px;">Data pemesan</h2>
             <p class="note" style="margin:0 0 4px;">Nama</p>
@@ -109,7 +117,23 @@
         </div>
 
         <div class="glass" style="padding:20px;">
-            <p class="note" style="margin:0;">Persetujuan dikerjakan pada tahap berikutnya.</p>
+            @if ($order->status === \App\Enums\PlanOrderStatus::Submitted)
+                <h2 style="font-size:18px;margin:0 0 8px;">Setujui pesanan</h2>
+                <p class="note" style="margin:0 0 12px;">Akun pengelola dan kos dibuat setelah pesanan disetujui. Email aktivasi dikirim ke {{ $order->email }}.</p>
+
+                <form method="POST" action="{{ route('admin.orders.approve', $order) }}">
+                    @csrf
+                    @method('PUT')
+                    <button type="submit" class="btn btn-primary">Setujui dan buat akun</button>
+                </form>
+            @elseif ($order->status === \App\Enums\PlanOrderStatus::Approved)
+                <h2 style="font-size:18px;margin:0 0 8px;">Akun sudah dibuat</h2>
+                <p class="note" style="margin:0;">
+                    Pengelola: {{ $order->user?->email ?? '—' }} · Kos: {{ $order->kost?->name ?? $order->kost_name }}.
+                </p>
+            @else
+                <p class="note" style="margin:0;">Pesanan ini belum siap disetujui.</p>
+            @endif
         </div>
 
         <p class="note" style="margin:16px 0 0;">
