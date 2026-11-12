@@ -33,4 +33,14 @@ class AccountActivationService
             ->where('token_hash', hash('sha256', $raw))
             ->first();
     }
+
+    public function consume(AccountActivation $activation, string $password): void
+    {
+        $activation->user->forceFill([
+            'password' => $password,
+            'email_verified_at' => now(),
+        ])->save();
+
+        $activation->update(['used_at' => now()]);
+    }
 }

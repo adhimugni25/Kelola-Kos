@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ManagerController;
 use App\Http\Controllers\Admin\PaymentChannelController as AdminPaymentChannelController;
 use App\Http\Controllers\Admin\PlanOrderController as AdminPlanOrderController;
+use App\Http\Controllers\Auth\ActivationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -42,6 +43,11 @@ Route::get('/pesanan/{order:code}', [PublicPlanOrderController::class, 'show'])
 Route::post('/pesanan/{order:code}/bukti', [PublicPlanOrderController::class, 'storeProof'])
     ->middleware('throttle:10,1')
     ->name('public.orders.proof');
+
+Route::get('/aktivasi/{token}', [ActivationController::class, 'edit'])->name('activation.edit');
+Route::post('/aktivasi/{token}', [ActivationController::class, 'update'])
+    ->middleware('throttle:6,1')
+    ->name('activation.update');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');
