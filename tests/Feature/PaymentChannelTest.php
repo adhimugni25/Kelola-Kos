@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Kost;
 use App\Models\PaymentChannel;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -63,5 +64,34 @@ class PaymentChannelTest extends TestCase
 
         $this->assertStringStartsWith('data:', $channel->qrDataUri());
         $this->get('/storage/payment-qris/1/qr.png')->assertForbidden();
+    }
+
+    public function test_super_admin_creates_global_channel(): void
+    {
+        $admin = User::factory()->create(['role' => 'super_admin']);
+
+        $this->actingAs($admin)->post('/admin/channels', [
+            'type' => 'bank_transfer',
+            'label' => 'Transfer BRI',
+            'provider' => 'BRI',
+            'account_name' => 'Pemilik Sistem',
+            'account_number' => '0000000000',
+            'instructions' => 'Transfer sesuai nominal, lalu unggah bukti.',
+            'is_active' => '1',
+            'sort_order' => 1,
+        ])->assertRedirect('/admin/channels');
+
+        $this->assertDatabaseHas('payment_channels', [
+            'kost_id' => null,
+            'label' => 'Transfer BRI',
+            'is_active' => true,
+        ]);
+    }
+
+    public function test_manager_cannot_open_global_channel_admin(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager']);
+
+        $this->actingAs($manager)->get('/admin/channels')->assertForbidden();
     }
 }

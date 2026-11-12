@@ -1,9 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\ManagerController;
+use App\Http\Controllers\Admin\PaymentChannelController as AdminPaymentChannelController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\Admin\ManagerController;
 use App\Http\Controllers\Manage\FacilityController;
 use App\Http\Controllers\Manage\ImportController;
 use App\Http\Controllers\Manage\KostController;
@@ -49,6 +50,9 @@ Route::middleware(['auth', 'role:super_admin'])
     ->name('admin.')
     ->group(function () {
         Route::resource('managers', ManagerController::class)->except(['show', 'destroy']);
+        Route::resource('channels', AdminPaymentChannelController::class)->except(['show', 'destroy']);
+        Route::put('channels/{channel}/deactivate', [AdminPaymentChannelController::class, 'deactivate'])
+            ->name('channels.deactivate');
     });
 
 Route::middleware(['auth', 'role:manager'])

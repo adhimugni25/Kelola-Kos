@@ -7,6 +7,8 @@
         <h1 class="page-title">{{ $isEdit ? 'Ubah akun pengelola' : 'Buat akun pengelola' }}</h1>
         <p class="page-subtitle">Sandi hanya diisi saat membuat akun. Pengelola bisa menggantinya sendiri.</p>
 
+        @include('admin.partials.nav')
+
         <div class="glass" style="padding: 24px; max-width: 640px;">
             <form method="POST" action="{{ $isEdit ? route('admin.managers.update', $manager) : route('admin.managers.store') }}">
                 @csrf

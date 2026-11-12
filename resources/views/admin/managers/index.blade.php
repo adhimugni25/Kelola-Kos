@@ -8,6 +8,8 @@
             <a href="{{ route('admin.managers.create') }}" class="btn btn-primary">Buat akun pengelola</a>
         </div>
 
+        @include('admin.partials.nav')
+
         @if (session('status'))
             <p class="status">{{ session('status') }}</p>
         @endif
