@@ -262,23 +262,36 @@
                         </div>
                     </div>
 
-                    <div data-chart class="mt-5 flex h-48 items-end gap-1 sm:gap-2" role="group" aria-label="Contoh grafik tagihan lunas dan belum">
-                        @foreach ($chartMonths as $month)
-                            <button type="button"
-                                data-chart-bar
-                                @if ($loop->index < 6) data-chart-older hidden @endif
-                                data-month="{{ $month['name'] }}"
-                                data-paid="Rp{{ number_format($month['paid'], 1, ',', '.') }} jt"
-                                data-unpaid="Rp{{ number_format($month['unpaid'], 1, ',', '.') }} jt"
-                                aria-label="{{ $month['name'] }}: lunas Rp{{ number_format($month['paid'], 1, ',', '.') }} juta, belum Rp{{ number_format($month['unpaid'], 1, ',', '.') }} juta"
-                                class="flex h-full flex-1 cursor-pointer flex-col rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-9)]">
-                                <span class="flex flex-1 flex-col justify-end gap-px">
-                                    <span class="w-full rounded-t bg-[var(--accent-9)]" style="height: {{ $month['paid'] / 15 * 100 }}%"></span>
-                                    <span class="w-full rounded-b bg-[var(--accent-3)]" style="height: {{ $month['unpaid'] / 15 * 100 }}%"></span>
-                                </span>
-                                <span class="mt-1 text-center text-[10px] text-[var(--text-faint)]">{{ $month['short'] }}</span>
-                            </button>
-                        @endforeach
+                    <div class="relative mt-6 flex min-h-56 flex-1 flex-col">
+                        <div class="pointer-events-none absolute inset-x-0 bottom-4 top-0" aria-hidden="true">
+                            <span class="absolute left-0 right-7 top-0 border-t border-dashed border-[var(--line)]"></span>
+                            <span class="absolute left-0 right-7 top-1/3 border-t border-dashed border-[var(--line)]"></span>
+                            <span class="absolute left-0 right-7 top-2/3 border-t border-dashed border-[var(--line)]"></span>
+                            <span class="absolute inset-x-0 bottom-0 border-t border-[var(--line)]"></span>
+                            <span class="absolute right-0 top-0 -translate-y-1/2 text-[9px] leading-none text-[var(--text-faint)]">15 jt</span>
+                            <span class="absolute right-0 top-1/3 -translate-y-1/2 text-[9px] leading-none text-[var(--text-faint)]">10 jt</span>
+                            <span class="absolute right-0 top-2/3 -translate-y-1/2 text-[9px] leading-none text-[var(--text-faint)]">5 jt</span>
+                            <span class="absolute bottom-0 right-0 -translate-y-1/2 text-[9px] leading-none text-[var(--text-faint)]">0</span>
+                        </div>
+
+                        <div data-chart class="relative flex h-full items-end gap-1.5 pr-7" role="group" aria-label="Contoh grafik tagihan lunas dan belum">
+                            @foreach ($chartMonths as $month)
+                                <button type="button"
+                                    data-chart-bar
+                                    @if ($loop->index < 6) data-chart-older hidden @endif
+                                    data-month="{{ $month['name'] }}"
+                                    data-paid="Rp{{ number_format($month['paid'], 1, ',', '.') }} jt"
+                                    data-unpaid="Rp{{ number_format($month['unpaid'], 1, ',', '.') }} jt"
+                                    aria-label="{{ $month['name'] }}: lunas Rp{{ number_format($month['paid'], 1, ',', '.') }} juta, belum Rp{{ number_format($month['unpaid'], 1, ',', '.') }} juta"
+                                    class="flex h-full flex-1 cursor-pointer flex-col rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-9)]">
+                                    <span class="mx-auto flex w-full max-w-10 flex-1 flex-col justify-end gap-px">
+                                        <span class="w-full rounded-t bg-[var(--accent-9)]" style="height: {{ $month['paid'] / 15 * 100 }}%"></span>
+                                        <span class="w-full rounded-b bg-[var(--accent-3)]" style="height: {{ $month['unpaid'] / 15 * 100 }}%"></span>
+                                    </span>
+                                    <span class="mt-1 text-center text-[10px] text-[var(--text-faint)]">{{ $month['short'] }}</span>
+                                </button>
+                            @endforeach
+                        </div>
                     </div>
 
                     <p data-chart-detail class="mt-4 text-sm font-medium" aria-live="polite">November · lunas Rp12,4 jt · belum Rp1,8 jt</p>
@@ -403,7 +416,7 @@
                         $savings = (int) ($baseMonthly * $plan['months'] - $plan['price']);
                     @endphp
 
-                    <article @if ($featured) data-plan-featured @endif class="relative flex flex-col rounded-2xl border bg-[var(--panel)] p-6 {{ $featured ? 'border-[var(--accent-9)] shadow-[var(--shadow)] lg:-mt-3 lg:mb-3' : 'border-[var(--line)]' }}">
+                    <article @if ($featured) data-plan-featured @endif class="relative flex flex-col rounded-2xl border bg-[var(--panel)] p-6 {{ $featured ? 'border-[var(--accent-9)] shadow-[var(--shadow)]' : 'border-[var(--line)]' }}">
                         @if ($featured)
                             <span class="absolute -top-3 left-6 inline-flex items-center gap-1 rounded-full bg-[var(--accent-9)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-contrast)]">
                                 <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg>
@@ -427,7 +440,9 @@
 
                         <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{{ $plan['note'] }}</p>
 
-                        <a href="{{ url('/pesan/'.$plan['months']) }}" class="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-9)] {{ $featured ? 'bg-[var(--accent-9)] text-[var(--accent-contrast)] hover:bg-[var(--accent-10)]' : 'border border-[var(--line)] bg-[var(--bg)] text-[var(--text)] hover:bg-[var(--panel-hover)]' }}">
+                        <div class="mt-6 flex-1"></div>
+
+                        <a href="{{ url('/pesan/'.$plan['months']) }}" class="inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-9)] {{ $featured ? 'bg-[var(--accent-9)] text-[var(--accent-contrast)] hover:bg-[var(--accent-10)]' : 'border border-[var(--line)] bg-[var(--bg)] text-[var(--text)] hover:bg-[var(--panel-hover)]' }}">
                             Pesan {{ $plan['label'] }}
                         </a>
                     </article>
