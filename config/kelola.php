@@ -53,9 +53,9 @@ return [
     */
 
     'plans' => [
-        ['months' => 3, 'label' => '3 bulan', 'price' => 450000, 'note' => 'Cocok untuk mencoba dan menata data awal.'],
-        ['months' => 6, 'label' => '6 bulan', 'price' => 800000, 'note' => 'Untuk kos yang mulai rutin menagih.'],
-        ['months' => 12, 'label' => '12 bulan', 'price' => 1400000, 'note' => 'Paling hemat untuk operasional setahun.'],
+        ['months' => 3, 'label' => '3 bulan', 'price' => 450000, 'note' => 'Coba dulu, tanpa komitmen panjang.'],
+        ['months' => 6, 'label' => '6 bulan', 'price' => 800000, 'note' => 'Untuk penagihan yang sudah rutin.'],
+        ['months' => 12, 'label' => '12 bulan', 'price' => 1400000, 'note' => 'Operasional setahun, paling hemat.'],
     ],
 
     /*

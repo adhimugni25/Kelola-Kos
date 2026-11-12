@@ -50,6 +50,23 @@ class LandingPageTest extends TestCase
             ->assertSee('id="kontak"', false);
     }
 
+    public function test_plans_show_monthly_price_savings_and_included_items(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('data-pricing-mode="total"', false)
+            ->assertSee('data-pricing-mode="monthly"', false)
+            ->assertSee('data-plan-amount', false)
+            ->assertSee('data-plan-sub', false)
+            ->assertSee('Rp150.000', false)
+            ->assertSee('Rp133.000', false)
+            ->assertSee('Rp117.000', false)
+            ->assertSee('Hemat Rp100.000')
+            ->assertSee('Hemat Rp400.000')
+            ->assertSee('Semua paket termasuk')
+            ->assertSee('Total');
+    }
+
     public function test_homepage_shows_owner_contact_services_plans_faq_and_footer(): void
     {
         $this->get('/')

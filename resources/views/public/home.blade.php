@@ -1,6 +1,7 @@
 @php
     $owner = config('kelola.owner');
     $plans = config('kelola.plans');
+    $baseMonthly = $plans[0]['price'] / $plans[0]['months'];
     $services = config('kelola.landing.services');
     $faq = config('kelola.landing.faq');
 
@@ -252,9 +253,18 @@
                 </p>
             </div>
 
+            <div class="mt-6 inline-flex rounded-xl border border-[var(--line)] bg-[var(--panel)] p-1" role="group" aria-label="Tampilan harga">
+                <button type="button" data-pricing-mode="total" aria-pressed="true" class="min-h-11 rounded-lg px-4 text-sm font-semibold">Total</button>
+                <button type="button" data-pricing-mode="monthly" aria-pressed="false" class="min-h-11 rounded-lg px-4 text-sm font-semibold">Per bulan</button>
+            </div>
+
             <div class="mt-8 grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($plans as $plan)
-                    @php $featured = (int) $plan['months'] === 12; @endphp
+                    @php
+                        $featured = (int) $plan['months'] === 12;
+                        $monthly = (int) round($plan['price'] / $plan['months'], -3);
+                        $savings = (int) ($baseMonthly * $plan['months'] - $plan['price']);
+                    @endphp
 
                     <article @if ($featured) data-plan-featured @endif class="relative flex flex-col rounded-2xl border bg-[var(--panel)] p-6 {{ $featured ? 'border-[var(--accent-9)] shadow-[var(--shadow)] lg:-mt-3 lg:mb-3' : 'border-[var(--line)]' }}">
                         @if ($featured)
@@ -265,7 +275,19 @@
                         @endif
 
                         <p class="text-sm font-semibold text-[var(--text-muted)]">{{ $plan['label'] }}</p>
-                        <p class="mt-3 font-mono text-3xl font-medium tracking-tight">Rp{{ number_format($plan['price'], 0, ',', '.') }}</p>
+                        <p class="mt-3 flex items-baseline gap-1 font-mono text-3xl font-medium tracking-tight">
+                            <span data-plan-amount data-total="Rp{{ number_format($plan['price'], 0, ',', '.') }}" data-monthly="Rp{{ number_format($monthly, 0, ',', '.') }}">Rp{{ number_format($plan['price'], 0, ',', '.') }}</span>
+                            <span data-plan-period class="text-sm font-normal text-[var(--text-muted)]" hidden>/bulan</span>
+                        </p>
+                        <p data-plan-sub data-total="≈ Rp{{ number_format($monthly, 0, ',', '.') }}/bulan" data-monthly="Total Rp{{ number_format($plan['price'], 0, ',', '.') }}" class="mt-1 text-sm text-[var(--text-muted)]">≈ Rp{{ number_format($monthly, 0, ',', '.') }}/bulan</p>
+
+                        @if ($savings > 0)
+                            <p class="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-[var(--accent-9)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-contrast)]">
+                                Hemat Rp{{ number_format($savings, 0, ',', '.') }}
+                                <span class="font-normal opacity-80">vs 3 bulan berulang</span>
+                            </p>
+                        @endif
+
                         <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{{ $plan['note'] }}</p>
 
                         <a href="{{ url('/pesan/'.$plan['months']) }}" class="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-9)] {{ $featured ? 'bg-[var(--accent-9)] text-[var(--accent-contrast)] hover:bg-[var(--accent-10)]' : 'border border-[var(--line)] bg-[var(--bg)] text-[var(--text)] hover:bg-[var(--panel-hover)]' }}">
@@ -273,6 +295,18 @@
                         </a>
                     </article>
                 @endforeach
+            </div>
+
+            <div class="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5">
+                <p class="text-sm font-semibold">Semua paket termasuk</p>
+                <ul class="mt-4 grid grid-cols-1 gap-3 text-sm text-[var(--text-muted)] sm:grid-cols-2 lg:grid-cols-5">
+                    @foreach (['Seluruh fitur', 'Satu kos per langganan', 'Tagihan otomatis', 'Bukti bayar + QR', 'Impor data'] as $item)
+                        <li class="flex items-center gap-2">
+                            <svg class="h-4 w-4 shrink-0 text-[var(--accent-11)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>
+                            {{ $item }}
+                        </li>
+                    @endforeach
+                </ul>
             </div>
 
             <ol class="mt-10 grid grid-cols-1 gap-3 sm:grid-cols-4">
