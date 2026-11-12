@@ -108,31 +108,69 @@
                     </p>
                 @endif
 
-                <div style="margin-bottom:16px;">
-                    <p class="note" style="margin:0 0 4px;">Transfer ke rekening kos:</p>
-                    @if ($invoice->kost->bank_account_number)
-                        <p style="margin:0;font-size:15px;">
-                            <strong>{{ $invoice->kost->bank_name ?: 'Bank' }}</strong>
-                            <span class="mono">{{ $invoice->kost->bank_account_number }}</span>
-                            · a.n. {{ $invoice->kost->bank_account_name ?: '—' }}
-                        </p>
-                    @else
-                        <p class="note" style="margin:0;">Rekening belum diisi pengelola. Hubungi pengelola kos.</p>
-                    @endif
-                    <p class="note" style="margin:6px 0 0;">Nominal: <span class="mono">Rp{{ number_format($invoice->total(), 0, ',', '.') }}</span></p>
-                </div>
+                <p class="note" style="margin:0 0 12px;">Nominal: <span class="mono">Rp{{ number_format($invoice->total(), 0, ',', '.') }}</span></p>
+
+                @if ($channels->isEmpty())
+                    <div style="margin-bottom:16px;">
+                        <p class="note" style="margin:0 0 4px;">Transfer ke rekening kos:</p>
+                        @if ($invoice->kost->bank_account_number)
+                            <p style="margin:0;font-size:15px;">
+                                <strong>{{ $invoice->kost->bank_name ?: 'Bank' }}</strong>
+                                <span class="mono">{{ $invoice->kost->bank_account_number }}</span>
+                                · a.n. {{ $invoice->kost->bank_account_name ?: '—' }}
+                            </p>
+                        @else
+                            <p class="note" style="margin:0;">Rekening belum diisi pengelola. Hubungi pengelola kos.</p>
+                        @endif
+                    </div>
+                @endif
 
                 <form method="POST" action="{{ route('resident.invoices.payments.store', $invoice) }}" enctype="multipart/form-data">
                     @csrf
 
                     <div class="field">
-                        <label class="label" for="method">Metode</label>
-                        <select class="input" id="method" name="method">
-                            <option value="transfer" @selected(old('method') === 'transfer')>Transfer bank</option>
-                            <option value="cash" @selected(old('method') === 'cash')>Tunai ke pengelola</option>
+                        <label class="label" for="payment_channel_id">Kanal pembayaran</label>
+                        <select class="input" id="payment_channel_id" name="payment_channel_id" required>
+                            <option value="">Pilih kanal pembayaran</option>
+                            @foreach ($channels as $channel)
+                                <option value="{{ $channel->id }}" @selected((string) old('payment_channel_id') === (string) $channel->id)>
+                                    {{ $channel->label }} — {{ $channel->type->label() }}
+                                </option>
+                            @endforeach
+                            <option value="cash" @selected(old('payment_channel_id') === 'cash')>Tunai ke pengelola</option>
                         </select>
+                        @error('payment_channel_id') <p class="error">{{ $message }}</p> @enderror
                         @error('method') <p class="error">{{ $message }}</p> @enderror
                     </div>
+
+                    @foreach ($channels as $channel)
+                        <div class="channel-detail"
+                            data-channel-id="{{ $channel->id }}"
+                            data-channel-detail
+                            style="display:none;margin:0 0 16px;border:1px solid var(--line);border-radius:12px;padding:14px;">
+                            <p style="margin:0 0 6px;font-weight:600;">{{ $channel->label }}</p>
+                            <p class="note" style="margin:0;">{{ $channel->type->label() }}</p>
+
+                            @if ($channel->provider || $channel->account_number)
+                                <p style="margin:6px 0 0;font-size:15px;">
+                                    <strong>{{ $channel->provider ?: $channel->label }}</strong>
+                                    @if ($channel->account_number)
+                                        <span class="mono">{{ $channel->account_number }}</span>
+                                        · a.n. {{ $channel->account_name ?: '—' }}
+                                    @endif
+                                </p>
+                            @endif
+
+                            @if ($channel->instructions)
+                                <p class="note" style="margin:8px 0 0;white-space:pre-line;">{{ $channel->instructions }}</p>
+                            @endif
+
+                            @if ($channel->qrDataUri())
+                                <img src="{{ $channel->qrDataUri() }}" alt="QRIS {{ $channel->label }}"
+                                    style="background:#fff;border-radius:12px;margin-top:12px;max-width:220px;padding:8px;">
+                            @endif
+                        </div>
+                    @endforeach
 
                     <div class="field">
                         <label class="label" for="proof">Foto bukti</label>
@@ -143,6 +181,22 @@
 
                     <button type="submit" class="btn btn-primary">Kirim bukti</button>
                 </form>
+
+                <script>
+                    (function () {
+                        const select = document.getElementById('payment_channel_id');
+                        const details = document.querySelectorAll('[data-channel-detail]');
+
+                        function sync() {
+                            details.forEach(function (node) {
+                                node.style.display = node.dataset.channelId === select.value ? 'block' : 'none';
+                            });
+                        }
+
+                        select.addEventListener('change', sync);
+                        sync();
+                    })();
+                </script>
             </div>
         @endif
     </div>

@@ -7,6 +7,7 @@ use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use App\Models\Payment;
+use App\Models\PaymentChannel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,17 +34,42 @@ class PaymentController extends Controller
         }
 
         $data = $request->validate([
-            'method' => ['required', 'string', 'max:60'],
+            'payment_channel_id' => ['nullable', 'string', 'required_without:method'],
+            'method' => ['nullable', 'string', 'max:60', 'required_without:payment_channel_id'],
             'proof' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
         ]);
 
+        $channel = null;
+        $selection = $data['payment_channel_id'] ?? null;
+
+        if ($selection === 'cash') {
+            $method = 'Tunai ke pengelola';
+        } elseif ($selection !== null) {
+            $channel = PaymentChannel::query()
+                ->whereKey($selection)
+                ->where('kost_id', $invoice->kost_id)
+                ->where('is_active', true)
+                ->first();
+
+            if ($channel === null) {
+                throw ValidationException::withMessages([
+                    'payment_channel_id' => 'Kanal pembayaran tidak tersedia untuk kos ini.',
+                ]);
+            }
+
+            $method = $channel->label;
+        } else {
+            $method = $data['method'];
+        }
+
         $path = $request->file('proof')->store('payment-proofs/'.$invoice->kost_id, 'local');
 
-        DB::transaction(function () use ($invoice, $data, $path): void {
+        DB::transaction(function () use ($invoice, $channel, $method, $path): void {
             $invoice->payments()->create([
                 'kost_id' => $invoice->kost_id,
                 'resident_id' => $invoice->resident_id,
-                'method' => $data['method'],
+                'payment_channel_id' => $channel?->id,
+                'method' => $method,
                 'proof_path' => $path,
                 'status' => PaymentStatus::Submitted,
             ]);

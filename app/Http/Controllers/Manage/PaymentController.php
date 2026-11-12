@@ -27,12 +27,12 @@ class PaymentController extends Controller
             'kost' => $kost,
             'pending' => $kost->payments()
                 ->where('status', PaymentStatus::Submitted->value)
-                ->with(['invoice.items', 'resident'])
+                ->with(['invoice.items', 'resident', 'paymentChannel'])
                 ->orderBy('created_at')
                 ->get(),
             'reviewed' => $kost->payments()
                 ->where('status', '!=', PaymentStatus::Submitted->value)
-                ->with(['invoice.items', 'resident'])
+                ->with(['invoice.items', 'resident', 'paymentChannel'])
                 ->orderByDesc('reviewed_at')
                 ->limit(20)
                 ->get(),
@@ -43,7 +43,7 @@ class PaymentController extends Controller
     {
         $this->ensureBelongs($kost, $payment);
 
-        $payment->load(['invoice.items', 'invoice.resident', 'resident', 'reviewer']);
+        $payment->load(['invoice.items', 'invoice.resident', 'resident', 'reviewer', 'paymentChannel']);
 
         return view('manage.payments.show', [
             'kost' => $kost,

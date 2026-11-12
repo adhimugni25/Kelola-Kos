@@ -59,6 +59,12 @@
             <p class="note" style="margin:0 0 8px;">
                 Metode: {{ $payment->method }} · dikirim {{ $payment->created_at->format('d/m/Y H:i') }}
             </p>
+            <p class="note" style="margin:0 0 8px;">
+                Kanal: {{ $payment->paymentChannel?->label ?? $payment->method }}
+                @if ($payment->paymentChannel)
+                    ({{ $payment->paymentChannel->type->label() }})
+                @endif
+            </p>
 
             @if ($isImage)
                 <img src="{{ route('manage.kosts.payments.proof', [$kost, $payment]) }}"

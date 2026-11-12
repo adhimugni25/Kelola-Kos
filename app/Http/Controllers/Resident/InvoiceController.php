@@ -35,6 +35,11 @@ class InvoiceController extends Controller
             'invoice' => $invoice,
             'latestPayment' => $invoice->payments->first(),
             'approvedPayment' => $invoice->payments->firstWhere('status', 'approved'),
+            'channels' => $invoice->kost->paymentChannels()
+                ->active()
+                ->orderBy('sort_order')
+                ->orderBy('label')
+                ->get(),
         ]);
     }
 

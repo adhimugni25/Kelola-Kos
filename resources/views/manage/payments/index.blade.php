@@ -24,7 +24,7 @@
                             <th>Penghuni</th>
                             <th>Periode</th>
                             <th>Total</th>
-                            <th>Metode</th>
+                            <th>Kanal</th>
                             <th></th>
                         </tr>
                     </thead>
@@ -35,7 +35,7 @@
                                 <td>{{ $payment->resident->full_name }}</td>
                                 <td class="mono">{{ $payment->invoice->period }}</td>
                                 <td class="mono">Rp{{ number_format($payment->invoice->total(), 0, ',', '.') }}</td>
-                                <td>{{ $payment->method }}</td>
+                                <td>{{ $payment->paymentChannel?->label ?? $payment->method }}</td>
                                 <td class="actions">
                                     <a href="{{ route('manage.kosts.payments.show', [$kost, $payment]) }}" class="nav-link">Tinjau</a>
                                 </td>
