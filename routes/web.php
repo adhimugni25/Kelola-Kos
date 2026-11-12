@@ -16,6 +16,7 @@ use App\Http\Controllers\Manage\ResidentFieldController;
 use App\Http\Controllers\Manage\RoomController;
 use App\Http\Controllers\Manage\ScanController;
 use App\Http\Controllers\PublicSite\KostController as PublicKostController;
+use App\Http\Controllers\PublicSite\PlanOrderController as PublicPlanOrderController;
 use App\Http\Controllers\PublicSite\ReceiptController as PublicReceiptController;
 use App\Http\Controllers\Resident\BookingController;
 use App\Http\Controllers\Resident\DashboardController as ResidentDashboardController;
@@ -28,6 +29,18 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublicKostController::class, 'index'])->name('home');
 Route::get('/kos/{kost:slug}', [PublicKostController::class, 'show'])->name('public.kosts.show');
 Route::get('/bukti/{receipt:public_code}', [PublicReceiptController::class, 'show'])->name('receipts.show');
+
+Route::get('/pesan/{plan}', [PublicPlanOrderController::class, 'create'])
+    ->whereNumber('plan')
+    ->name('public.orders.create');
+Route::post('/pesan', [PublicPlanOrderController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('public.orders.store');
+Route::get('/pesanan/{order:code}', [PublicPlanOrderController::class, 'show'])
+    ->name('public.orders.show');
+Route::post('/pesanan/{order:code}/bukti', [PublicPlanOrderController::class, 'storeProof'])
+    ->middleware('throttle:10,1')
+    ->name('public.orders.proof');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [LoginController::class, 'create'])->name('login');

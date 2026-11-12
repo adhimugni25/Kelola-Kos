@@ -3,12 +3,17 @@
 namespace Tests\Feature;
 
 use App\Enums\PlanOrderStatus;
+use App\Mail\PlanOrderReceivedMail;
 use App\Models\AccountActivation;
 use App\Models\Kost;
 use App\Models\KostSubscription;
+use App\Models\PaymentChannel;
 use App\Models\PlanOrder;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -104,5 +109,124 @@ class PlanOrderTest extends TestCase
 
         $this->assertFalse($used->isUsable());
         $this->assertFalse($expired->isUsable());
+    }
+
+    private function platformChannel(array $attributes = []): PaymentChannel
+    {
+        return PaymentChannel::create(array_merge([
+            'kost_id' => null,
+            'type' => 'bank_transfer',
+            'label' => 'Transfer BRI',
+            'account_name' => 'Pemilik Sistem',
+            'account_number' => '0000000000',
+            'is_active' => true,
+            'sort_order' => 1,
+        ], $attributes));
+    }
+
+    private function orderPayload(PaymentChannel $channel, array $attributes = []): array
+    {
+        return array_merge([
+            'plan_months' => 3,
+            'full_name' => 'Siti',
+            'email' => 'siti@example.test',
+            'phone' => '08123456789',
+            'kost_name' => 'Kos Melati',
+            'kost_address' => 'Jl. Melati 1',
+            'payment_channel_id' => $channel->id,
+        ], $attributes);
+    }
+
+    private function pendingOrder(): PlanOrder
+    {
+        return PlanOrder::create([
+            'code' => Str::random(32),
+            'plan_months' => 3,
+            'plan_label' => '3 bulan',
+            'amount' => 450000,
+            'full_name' => 'Siti',
+            'email' => 'siti@example.test',
+            'phone' => '08123456789',
+            'kost_name' => 'Kos Melati',
+            'kost_address' => 'Jl. Melati 1',
+            'status' => PlanOrderStatus::PendingPayment,
+        ]);
+    }
+
+    public function test_owner_can_create_order_with_price_snapshot(): void
+    {
+        Mail::fake();
+
+        $channel = $this->platformChannel();
+
+        $this->post('/pesan', $this->orderPayload($channel))->assertRedirect();
+
+        $order = PlanOrder::firstOrFail();
+
+        $this->assertSame(32, strlen($order->code));
+        $this->assertSame(450000, $order->amount);
+        $this->assertSame('3 bulan', $order->plan_label);
+        $this->assertSame('Transfer BRI', $order->method);
+        $this->assertSame(PlanOrderStatus::PendingPayment, $order->status);
+        $this->assertSame('siti@example.test', $order->email);
+        Mail::assertSent(PlanOrderReceivedMail::class);
+    }
+
+    public function test_order_rejects_invalid_plan_and_non_platform_channel(): void
+    {
+        $kost = $this->kost();
+
+        $kostChannel = PaymentChannel::create([
+            'kost_id' => $kost->id,
+            'type' => 'bank_transfer',
+            'label' => 'Kanal Kos',
+            'is_active' => true,
+        ]);
+
+        $this->post('/pesan', $this->orderPayload($kostChannel, ['plan_months' => 5]))
+            ->assertSessionHasErrors(['plan_months', 'payment_channel_id']);
+
+        $this->assertDatabaseCount('plan_orders', 0);
+    }
+
+    public function test_owner_uploads_and_replaces_proof_after_rejection(): void
+    {
+        Storage::fake('local');
+
+        $order = $this->pendingOrder();
+
+        $this->post("/pesanan/{$order->code}/bukti", [
+            'proof' => UploadedFile::fake()->image('bukti.jpg'),
+        ])->assertRedirect();
+
+        $this->assertSame(PlanOrderStatus::Submitted, $order->fresh()->status);
+        Storage::disk('local')->assertExists($order->fresh()->proof_path);
+
+        $firstPath = $order->fresh()->proof_path;
+
+        $order->update(['status' => 'rejected', 'reject_reason' => 'Nominal kurang']);
+
+        $this->post("/pesanan/{$order->code}/bukti", [
+            'proof' => UploadedFile::fake()->image('bukti-baru.png'),
+        ])->assertRedirect();
+
+        $this->assertSame(PlanOrderStatus::Submitted, $order->fresh()->status);
+        $this->assertNull($order->fresh()->reject_reason);
+        $this->assertNotSame($firstPath, $order->fresh()->proof_path);
+        Storage::disk('local')->assertMissing($firstPath);
+    }
+
+    public function test_order_status_page_shows_code_plan_and_channel(): void
+    {
+        $channel = $this->platformChannel(['instructions' => 'Transfer sesuai nominal.']);
+        $order = $this->pendingOrder();
+        $order->update(['payment_channel_id' => $channel->id, 'method' => $channel->label]);
+
+        $this->get("/pesanan/{$order->code}")
+            ->assertOk()
+            ->assertSee($order->code)
+            ->assertSee('3 bulan')
+            ->assertSee('Transfer BRI')
+            ->assertSee('Transfer sesuai nominal.');
     }
 }
