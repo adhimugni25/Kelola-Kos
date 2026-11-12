@@ -84,4 +84,41 @@ class PlanOrderApproval
             throw $exception;
         }
     }
+
+    public function reject(PlanOrder $order, User $reviewer, string $reason): void
+    {
+        DB::transaction(function () use ($order, $reviewer, $reason): void {
+            $locked = PlanOrder::query()->whereKey($order->id)->lockForUpdate()->firstOrFail();
+
+            if ($locked->status !== PlanOrderStatus::Submitted) {
+                throw ValidationException::withMessages([
+                    'order' => 'Pesanan ini sudah ditinjau.',
+                ]);
+            }
+
+            $locked->update([
+                'status' => PlanOrderStatus::Rejected,
+                'reject_reason' => $reason,
+                'reviewed_by' => $reviewer->id,
+                'reviewed_at' => now(),
+            ]);
+        });
+    }
+
+    /**
+     * @return array{order: PlanOrder, token: string, expires_at: CarbonInterface}
+     */
+    public function resend(PlanOrder $order): array
+    {
+        abort_unless($order->status === PlanOrderStatus::Approved && $order->user_id !== null, 404);
+
+        $user = $order->user()->firstOrFail();
+        $token = app(AccountActivationService::class)->issue($user);
+
+        return [
+            'order' => $order,
+            'token' => $token,
+            'expires_at' => now()->addDays((int) config('kelola.activation_expire_days')),
+        ];
+    }
 }

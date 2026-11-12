@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\PlanOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Mail\PlanOrderApprovedMail;
+use App\Mail\PlanOrderRejectedMail;
 use App\Models\AccountActivation;
 use App\Models\PlanOrder;
 use App\Services\PlanOrderApproval;
@@ -85,5 +86,51 @@ class PlanOrderController extends Controller
         return redirect()
             ->route('admin.orders.show', $order)
             ->with('status', 'Pesanan disetujui. Email aktivasi dikirim ke '.$result['order']->email.'.');
+    }
+
+    public function reject(Request $request, PlanOrder $order, PlanOrderApproval $approval): RedirectResponse
+    {
+        $data = $request->validate([
+            'reject_reason' => ['required', 'string', 'max:255'],
+        ]);
+
+        $approval->reject($order, $request->user(), $data['reject_reason']);
+
+        $order->refresh();
+
+        try {
+            Mail::to($order->email)->send(new PlanOrderRejectedMail($order));
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return redirect()
+                ->route('admin.orders.show', $order)
+                ->with('warning', 'Pesanan ditolak, tetapi email pemberitahuan gagal dikirim.');
+        }
+
+        return redirect()
+            ->route('admin.orders.show', $order)
+            ->with('status', 'Pesanan ditolak. Email pemberitahuan dikirim ke '.$order->email.'.');
+    }
+
+    public function resend(Request $request, PlanOrder $order, PlanOrderApproval $approval): RedirectResponse
+    {
+        $result = $approval->resend($order);
+
+        try {
+            Mail::to($result['order']->email)->send(
+                new PlanOrderApprovedMail($result['order'], $result['token'], $result['expires_at'])
+            );
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return redirect()
+                ->route('admin.orders.show', $order)
+                ->with('warning', 'Tautan aktivasi dibuat, tetapi email gagal dikirim.');
+        }
+
+        return redirect()
+            ->route('admin.orders.show', $order)
+            ->with('status', 'Email aktivasi dikirim ulang ke '.$result['order']->email.'.');
     }
 }

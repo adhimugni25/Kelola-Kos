@@ -128,13 +128,39 @@
                 </form>
             @elseif ($order->status === \App\Enums\PlanOrderStatus::Approved)
                 <h2 style="font-size:18px;margin:0 0 8px;">Akun sudah dibuat</h2>
-                <p class="note" style="margin:0;">
+                <p class="note" style="margin:0 0 12px;">
                     Pengelola: {{ $order->user?->email ?? '—' }} · Kos: {{ $order->kost?->name ?? $order->kost_name }}.
                 </p>
+
+                <form method="POST" action="{{ route('admin.orders.resend', $order) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-secondary">Kirim ulang email aktivasi</button>
+                </form>
             @else
                 <p class="note" style="margin:0;">Pesanan ini belum siap disetujui.</p>
             @endif
         </div>
+
+        @if ($order->status === \App\Enums\PlanOrderStatus::Submitted)
+            <div class="glass" style="padding:20px;margin-top:16px;">
+                <h2 style="font-size:18px;margin:0 0 8px;">Tolak pesanan</h2>
+                <p class="note" style="margin:0 0 12px;">Alasan dikirim ke email pemesan. Pemesan bisa mengunggah bukti baru.</p>
+
+                <form method="POST" action="{{ route('admin.orders.reject', $order) }}">
+                    @csrf
+                    @method('PUT')
+
+                    <div class="field">
+                        <label class="label" for="reject_reason">Alasan penolakan</label>
+                        <input class="input @error('reject_reason') is-invalid @enderror" id="reject_reason"
+                            name="reject_reason" value="{{ old('reject_reason') }}" required maxlength="255">
+                        @error('reject_reason') <p class="error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <button type="submit" class="btn btn-secondary">Tolak dan kirim alasan</button>
+                </form>
+            </div>
+        @endif
 
         <p class="note" style="margin:16px 0 0;">
             Kontak pemilik sistem: {{ $owner['name'] }} · {{ $owner['email'] }} · WhatsApp {{ $owner['whatsapp'] }}

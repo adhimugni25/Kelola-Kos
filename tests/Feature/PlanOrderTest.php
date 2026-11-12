@@ -6,12 +6,14 @@ use App\Enums\PlanOrderStatus;
 use App\Enums\UserRole;
 use App\Mail\PlanOrderApprovedMail;
 use App\Mail\PlanOrderReceivedMail;
+use App\Mail\PlanOrderRejectedMail;
 use App\Models\AccountActivation;
 use App\Models\Kost;
 use App\Models\KostSubscription;
 use App\Models\PaymentChannel;
 use App\Models\PlanOrder;
 use App\Models\User;
+use App\Services\AccountActivationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
@@ -346,5 +348,44 @@ class PlanOrderTest extends TestCase
         $this->assertSame(UserRole::Resident, $existing->fresh()->role);
         $this->assertSame(PlanOrderStatus::Submitted, $order->fresh()->status);
         $this->assertNull($order->fresh()->user_id);
+    }
+
+    public function test_reject_saves_reason_and_allows_new_proof(): void
+    {
+        Mail::fake();
+
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        $order = $this->submittedOrder();
+
+        $this->actingAs($admin)->put("/admin/orders/{$order->id}/reject", [
+            'reject_reason' => 'Nominal belum sesuai.',
+        ])->assertRedirect("/admin/orders/{$order->id}");
+
+        $order->refresh();
+
+        $this->assertSame(PlanOrderStatus::Rejected, $order->status);
+        $this->assertSame('Nominal belum sesuai.', $order->reject_reason);
+        $this->assertNull($order->user_id);
+        Mail::assertSent(PlanOrderRejectedMail::class);
+    }
+
+    public function test_resend_replaces_activation_token(): void
+    {
+        Mail::fake();
+
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        $order = $this->submittedOrder();
+
+        $this->actingAs($admin)->put("/admin/orders/{$order->id}/approve")->assertRedirect();
+        $order->refresh();
+
+        $oldToken = app(AccountActivationService::class)->issue($order->user);
+
+        $this->actingAs($admin)
+            ->post("/admin/orders/{$order->id}/resend")
+            ->assertRedirect("/admin/orders/{$order->id}");
+
+        $this->get("/aktivasi/{$oldToken}")->assertNotFound();
+        Mail::assertSent(PlanOrderApprovedMail::class);
     }
 }

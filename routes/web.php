@@ -78,6 +78,8 @@ Route::middleware(['auth', 'role:super_admin'])
         Route::get('orders', [AdminPlanOrderController::class, 'index'])->name('orders.index');
         Route::get('orders/{order}/proof', [AdminPlanOrderController::class, 'proof'])->name('orders.proof');
         Route::put('orders/{order}/approve', [AdminPlanOrderController::class, 'approve'])->name('orders.approve');
+        Route::put('orders/{order}/reject', [AdminPlanOrderController::class, 'reject'])->name('orders.reject');
+        Route::post('orders/{order}/resend', [AdminPlanOrderController::class, 'resend'])->name('orders.resend');
         Route::get('orders/{order}', [AdminPlanOrderController::class, 'show'])->name('orders.show');
     });
 
