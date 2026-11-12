@@ -32,6 +32,17 @@
                     <a href="{{ route('resident.invoices.index') }}" class="nav-link">Tagihan</a>
                 @endif
                 <a href="{{ route('password.edit') }}" class="nav-link">Ubah Sandi</a>
+                @if (auth()->user()->isSuperAdmin())
+                    @php($submittedOrders = \App\Models\PlanOrder::query()
+                        ->where('status', \App\Enums\PlanOrderStatus::Submitted->value)
+                        ->count())
+                    <a href="{{ route('admin.orders.index', ['status' => 'submitted']) }}" class="nav-link">
+                        Pesanan
+                        @if ($submittedOrders > 0)
+                            <span class="chip chip-paid">{{ $submittedOrders }}</span>
+                        @endif
+                    </a>
+                @endif
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="nav-link" style="background:none;border:0;cursor:pointer;">Keluar</button>

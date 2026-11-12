@@ -229,4 +229,51 @@ class PlanOrderTest extends TestCase
             ->assertSee('Transfer BRI')
             ->assertSee('Transfer sesuai nominal.');
     }
+
+    private function submittedOrder(array $attributes = []): PlanOrder
+    {
+        $channel = $this->platformChannel();
+
+        $order = $this->pendingOrder();
+        $order->update(array_merge([
+            'status' => PlanOrderStatus::Submitted,
+            'payment_channel_id' => $channel->id,
+            'method' => $channel->label,
+        ], $attributes));
+
+        return $order->fresh();
+    }
+
+    public function test_super_admin_sees_submitted_orders_and_badge(): void
+    {
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        $order = $this->submittedOrder();
+
+        $this->actingAs($admin)
+            ->get('/admin/orders?status=submitted')
+            ->assertOk()
+            ->assertSee($order->code)
+            ->assertSee($order->full_name)
+            ->assertSee('Transfer BRI');
+
+        $this->actingAs($admin)
+            ->get('/admin/managers')
+            ->assertOk()
+            ->assertSee('Pesanan')
+            ->assertSee('1');
+    }
+
+    public function test_manager_cannot_open_order_inbox_or_download_proof(): void
+    {
+        Storage::fake('local');
+
+        $manager = User::factory()->create(['role' => 'manager']);
+        $order = $this->submittedOrder();
+        Storage::disk('local')->put('plan-order-proofs/'.$order->id.'/bukti.jpg', 'isi');
+
+        $order->update(['proof_path' => 'plan-order-proofs/'.$order->id.'/bukti.jpg']);
+
+        $this->actingAs($manager)->get('/admin/orders')->assertForbidden();
+        $this->actingAs($manager)->get("/admin/orders/{$order->id}/proof")->assertForbidden();
+    }
 }

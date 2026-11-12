@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ManagerController;
 use App\Http\Controllers\Admin\PaymentChannelController as AdminPaymentChannelController;
+use App\Http\Controllers\Admin\PlanOrderController as AdminPlanOrderController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -67,6 +68,10 @@ Route::middleware(['auth', 'role:super_admin'])
         Route::resource('channels', AdminPaymentChannelController::class)->except(['show', 'destroy']);
         Route::put('channels/{channel}/deactivate', [AdminPaymentChannelController::class, 'deactivate'])
             ->name('channels.deactivate');
+
+        Route::get('orders', [AdminPlanOrderController::class, 'index'])->name('orders.index');
+        Route::get('orders/{order}/proof', [AdminPlanOrderController::class, 'proof'])->name('orders.proof');
+        Route::get('orders/{order}', [AdminPlanOrderController::class, 'show'])->name('orders.show');
     });
 
 Route::middleware(['auth', 'role:manager'])
