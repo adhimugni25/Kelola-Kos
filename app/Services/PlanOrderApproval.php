@@ -75,7 +75,8 @@ class PlanOrderApproval
                 ];
             });
         } catch (QueryException $exception) {
-            if (str_contains(Str::lower($exception->getMessage()), 'email')) {
+            if ((string) $exception->getCode() === '23000'
+                && str_contains(Str::lower($exception->getMessage()), 'email')) {
                 throw ValidationException::withMessages([
                     'email' => 'Email ini sudah dipakai akun lain. Selesaikan manual.',
                 ]);
