@@ -67,11 +67,34 @@ class LandingPageTest extends TestCase
             ->assertSee('Total');
     }
 
+    public function test_feature_section_is_a_bento_of_five_live_demos(): void
+    {
+        $response = $this->get('/');
+        $html = $response->getContent();
+
+        $response->assertOk()
+            ->assertSee('Enam pekerjaan, satu layar')
+            ->assertSee('data-chart', false)
+            ->assertSee('data-chart-range="6"', false)
+            ->assertSee('data-chart-range="12"', false)
+            ->assertSee('data-chart-detail', false)
+            ->assertSee('data-room-chip', false)
+            ->assertSee('data-room-detail', false)
+            ->assertSee('data-bill-add', false)
+            ->assertSee('data-receipt-verify', false)
+            ->assertSee('data-import-run', false)
+            ->assertSee('Contoh data');
+
+        $this->assertSame(5, substr_count($html, 'data-bento-tile'));
+        $this->assertSame(12, substr_count($html, 'data-chart-bar'));
+        $this->assertSame(6, substr_count($html, 'data-chart-older'));
+    }
+
     public function test_homepage_shows_owner_contact_services_plans_faq_and_footer(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Jasa untuk pemilik kos')
+            ->assertSee('Enam pekerjaan, satu layar')
             ->assertSee('3 bulan')
             ->assertSee('6 bulan')
             ->assertSee('12 bulan')
