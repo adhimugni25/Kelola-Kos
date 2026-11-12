@@ -1,58 +1,133 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+﻿# KelolaKos
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi manajemen kos multi-tenant berbasis Laravel. Satu aplikasi melayani banyak kos. Pengelola mengurus kos yang menjadi tanggung jawabnya, penghuni hanya mengakses data miliknya, dan super admin mengelola akun pengelola.
 
-## About Laravel
+Proyek ini dibuat untuk tugas mata kuliah Cyber Security. Fitur dan catatan keamanan di bawah merangkum implementasi saat ini, bukan klaim bahwa aplikasi telah di-deploy atau lulus pengujian keamanan.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Publik
+- Landing page, daftar kos yang tampil untuk publik, dan halaman detail kos.
+- Registrasi penghuni, pemesanan paket, unggah bukti pesanan, serta aktivasi akun.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Penghuni
+- Memesan kamar dan memilih layanan yang tersedia.
+- Melihat tagihan dan bukti pembayaran.
+- Mengirim bukti pembayaran dan mengelola langganan pribadi.
 
-## Learning Laravel
+### Pengelola
+- Mengelola kos, kamar, fasilitas, layanan, penghuni, dan kanal pembayaran.
+- Meninjau pembayaran, mengirim ulang pemberitahuan, serta memindai QR pembayaran.
+- Melihat laporan dan mengekspor data ke CSV.
+- Mengimpor data kamar, penghuni, dan tagihan melalui CSV atau XLSX.
+- Mengelola data lokasi kos dan melihat peta mitra.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Super admin
+- Mengelola akun pengelola, melihat daftar kos, dan mengelola kanal pembayaran serta pesanan paket.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Teknologi
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- PHP 8.3+ dan Laravel 13.
+- Blade, Tailwind CSS 4, Vite, dan JavaScript.
+- MySQL untuk deployment; SQLite dapat digunakan untuk pengembangan atau pengujian lokal.
+- Leaflet untuk peta, Endroid QR Code untuk QR pembayaran, dan PHPUnit untuk pengujian.
 
-## Agentic Development
+## Kebutuhan sistem
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- PHP 8.3 atau lebih baru dan Composer.
+- Node.js dan npm.
+- Ekstensi PHP yang diperlukan Laravel dan driver database yang dipilih.
+- MySQL untuk penggunaan produksi; SQLite dapat dipakai secara lokal jika driver SQLite tersedia.
+
+## Instalasi lokal
 
 ```bash
-composer require laravel/boost --dev
+git clone <URL-REPOSITORY>
+cd kelola-kos
 
-php artisan boost:install
+composer install
+copy .env.example .env          # Windows PowerShell
+# macOS/Linux: cp .env.example .env
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Atur koneksi database pada `.env` sebelum migrasi. Untuk SQLite, pastikan berkas database tersedia dan driver SQLite aktif.
 
-## Contributing
+```bash
+php artisan key:generate
+php artisan migrate
+npm install
+npm run build
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Buka URL lokal yang ditampilkan oleh `php artisan serve` (umumnya `http://127.0.0.1:8000`). Untuk pengembangan aset, jalankan `npm run dev` di terminal terpisah.
 
-## Code of Conduct
+Skrip `composer setup` juga tersedia dan menjalankan migrasi, instalasi dependency frontend, serta build. Konfigurasikan database lokal terlebih dahulu sebelum memakai skrip tersebut.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## URL dan akun
 
-## Security Vulnerabilities
+| Informasi | Nilai |
+|---|---|
+| Aplikasi publik | Belum dicantumkan; isi setelah deployment HTTPS diverifikasi. |
+| Repository | Belum dicantumkan; isi URL repository yang benar. |
+| Akun demo | Belum didokumentasikan. Jangan masukkan kredensial rahasia ke README publik. |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Variabel lingkungan
 
-## License
+Gunakan `.env.example` sebagai daftar variabel dan simpan nilai aktual hanya di `.env` lokal atau konfigurasi environment pada server. Jangan commit secret.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Kelompok | Variabel |
+|---|---|
+| Aplikasi | `APP_NAME`, `APP_ENV`, `APP_KEY`, `APP_DEBUG`, `APP_URL`, locale |
+| Database | `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` |
+| Sesi, cache, antrean | `SESSION_*`, `CACHE_STORE`, `QUEUE_CONNECTION` |
+| Email | `MAIL_*` |
+| Admin awal dan tanda tangan bukti | `SUPER_ADMIN_NAME`, `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD`, `RECEIPT_HMAC_KEY` |
+| Informasi pemilik dan aktivasi | `OWNER_*`, `ACTIVATION_EXPIRE_DAYS` |
+| Penyimpanan dan aset | `FILESYSTEM_DISK`, `AWS_*`, `REDIS_*`, `VITE_APP_NAME` |
+
+Nama variabel dicantumkan tanpa nilai rahasia. Buat `APP_KEY` dengan Artisan dan simpan seluruh kredensial hanya di environment yang sesuai.
+
+## Menjalankan pengujian
+
+```bash
+php artisan test
+```
+
+Perintah di atas menjalankan tes otomatis. Hasil tes keamanan manual harus dicatat terpisah bersama tanggal dan bukti aktual. Skenario self-test yang relevan:
+
+1. Kredensial login yang salah ditolak dan halaman terproteksi meminta autentikasi.
+2. Role pengguna tidak dapat mengakses route milik role lain.
+3. Pengelola tidak dapat membuka data kos lain dengan mengubah ID pada URL.
+4. Penghuni tidak dapat membuka tagihan, pembayaran, atau dokumen milik penghuni lain.
+5. Request perubahan data tanpa token CSRF valid ditolak.
+6. Unggahan dengan tipe berkas yang tidak diizinkan ditolak.
+7. Percobaan login berulang dibatasi oleh rate limit.
+
+Skenario di atas adalah daftar pemeriksaan, bukan pernyataan bahwa pengujian sudah dilakukan atau lulus.
+
+## Keamanan yang diterapkan
+
+- Route dibatasi berdasarkan autentikasi dan role.
+- Route pengelola menggunakan middleware pemeriksaan kepemilikan kos.
+- Login, aktivasi, pemesanan, dan unggahan bukti memiliki throttle pada route terkait.
+- Bukti pembayaran dan dokumen diakses melalui controller, bukan URL file publik langsung.
+- Unggahan bukti divalidasi berdasarkan tipe dan ukuran pada server.
+- Kunci tanda tangan QR pembayaran dikonfigurasi melalui `RECEIPT_HMAC_KEY`.
+- Middleware keamanan menambahkan header terkait keamanan. Konfigurasi deployment tetap perlu diperiksa.
+
+Poin-poin ini mendeskripsikan kontrol yang tampak pada kode; tidak menggantikan audit konfigurasi produksi atau pengujian keamanan.
+
+## Deployment
+
+URL deployment belum tersedia pada README ini. Setelah aplikasi dipasang di server, dokumentasikan URL HTTPS yang dapat diakses dan verifikasi konfigurasi lingkungan produksi. Minimal, gunakan `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` dengan HTTPS, cookie sesi aman di HTTPS, database produksi, serta secret yang disimpan di environment server dan bukan di repository.
+
+## Dokumentasi proyek
+
+- [PRD](docs/prd.md)
+- [Skema database](docs/SCHEMA.md)
+- [Alur dan desain](docs/DESIGN.md)
+
+## Lisensi
+
+Lisensi proyek belum dicantumkan secara eksplisit. Tetapkan lisensi sebelum mendistribusikan aplikasi.
