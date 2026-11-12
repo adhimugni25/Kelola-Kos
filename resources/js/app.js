@@ -1,3 +1,5 @@
+import './landing-demo';
+
 const root = document.documentElement;
 
 const themeButtons = document.querySelectorAll('[data-theme-toggle]');

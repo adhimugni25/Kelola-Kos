@@ -30,14 +30,14 @@
         ['code' => 'A-01', 'name' => 'Andi', 'status' => 'Lunas'],
         ['code' => 'A-02', 'name' => 'Budi', 'status' => 'Lunas'],
         ['code' => 'A-03', 'name' => 'Andi', 'status' => 'Lunas'],
-        ['code' => 'A-04', 'name' => 'Kosong', 'status' => 'Kosong'],
+        ['code' => 'A-04', 'name' => '—', 'status' => 'Kosong'],
         ['code' => 'A-05', 'name' => 'Rina', 'status' => 'Menunggu'],
         ['code' => 'A-06', 'name' => 'Dewi', 'status' => 'Lunas'],
         ['code' => 'B-01', 'name' => 'Sari', 'status' => 'Menunggu'],
-        ['code' => 'B-02', 'name' => 'Kosong', 'status' => 'Kosong'],
+        ['code' => 'B-02', 'name' => '—', 'status' => 'Kosong'],
         ['code' => 'B-03', 'name' => 'Joko', 'status' => 'Lunas'],
         ['code' => 'B-04', 'name' => 'Tari', 'status' => 'Lunas'],
-        ['code' => 'B-05', 'name' => 'Kosong', 'status' => 'Kosong'],
+        ['code' => 'B-05', 'name' => '—', 'status' => 'Kosong'],
         ['code' => 'B-06', 'name' => 'Nia', 'status' => 'Menunggu'],
     ];
 @endphp

@@ -482,6 +482,24 @@ details[open] .landing-faq-icon {
     display: none !important;
 }
 
+[data-pricing-mode][aria-pressed='true'],
+[data-chart-range][aria-pressed='true'] {
+    background: var(--accent-9);
+    color: var(--accent-contrast);
+}
+
+[data-chart-bar] span:first-child span,
+[data-import-progress] {
+    transition: height 240ms ease, width 700ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-chart-bar] span:first-child span,
+    [data-import-progress] {
+        transition: none;
+    }
+}
+
 @media (max-width: 640px) {
     .topbar {
         flex-wrap: wrap;
