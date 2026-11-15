@@ -121,10 +121,12 @@ AI digunakan sebagai asisten untuk memahami dan mengubah kode, menelusuri masala
 
 | Alat AI | Bagian yang dibantu | Contoh prompt utama |
 |---|---|---|
-| OpenCode, model gpt-6-luna | Menelusuri dan mengubah kode Laravel/Blade/CSS, membantu debugging dan tes, serta merapikan dokumentasi proyek | "Periksa dashboard pengelola dan penghuni pada breakpoint mobile. Pertahankan identitas visual yang ada, buat susunan lebih padat tanpa menumpuk semua kartu, tambahkan tes yang relevan, lalu verifikasi perubahan." |
-| OpenCode, model gpt-6-luna | Menyusun README berdasarkan instruksi tugas dan fakta repository | "Baca instruksi tugas dan dokumentasi proyek, lalu susun README berbahasa Indonesia yang mencakup fitur, teknologi, instalasi lokal, environment tanpa nilai rahasia, URL, penggunaan AI, dan status self-testing tanpa mengarang hasil." |
+| OpenCode dengan DeepSeek 4.1 Free | Membantu pengerjaan kode dan fitur website | Catat prompt utama yang digunakan untuk tugas ini dari riwayat sesi OpenCode. |
+| OpenCode dengan GPT 6.1 Sol | Membantu pengerjaan kode dan fitur website | Catat prompt utama yang digunakan untuk tugas ini dari riwayat sesi OpenCode. |
+| OpenCode dengan GPT 6 Luna | Membantu debugging, penyesuaian dashboard mobile, tes, dan penyusunan README pada sesi yang tersedia | "Periksa dashboard pengelola dan penghuni pada breakpoint mobile. Pertahankan identitas visual yang ada, buat susunan lebih padat tanpa menumpuk semua kartu, tambahkan tes yang relevan, lalu verifikasi perubahan." |
+| OpenCode dengan 9router | Membantu pengerjaan website; rincian bagian dan model melalui layanan ini perlu dilengkapi dari riwayat sesi | Catat prompt utama yang digunakan untuk tugas ini dari riwayat sesi OpenCode. |
 
-Model tersebut tercatat pada sesi penyusunan README ini. Saya tidak dapat memastikan alat atau model yang digunakan pada sesi lain yang tidak tersedia di riwayat ini. Sebelum mengumpulkan laporan, periksa riwayat percakapan Anda dan tambahkan alat lain yang memang digunakan. Tinjau kode yang dihasilkan, terutama autentikasi, kontrol akses, query database, dan keamanan. Verifikasi dengan tes otomatis atau pengujian manual. Prompt di atas adalah contoh utama dari pekerjaan yang tercatat pada sesi ini.
+Daftar alat dan model di atas mengikuti keterangan pemilik proyek. Untuk laporan, lengkapi prompt utama DeepSeek 4.1 Free, GPT 6.1 Sol, dan 9router dari riwayat masing-masing sesi, serta jelaskan bagian pekerjaan yang benar-benar dibantu. Tinjau kode yang dihasilkan, terutama autentikasi, kontrol akses, query database, dan keamanan. Verifikasi dengan tes otomatis atau pengujian manual sebelum melaporkan hasil.
 
 ## Dokumen laporan tugas
 
