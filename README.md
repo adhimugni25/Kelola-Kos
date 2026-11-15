@@ -119,14 +119,14 @@ Temuan dari AI atau scanner harus diverifikasi manual. Laporan perlu mencatat ha
 
 AI digunakan sebagai asisten untuk memahami dan mengubah kode, menelusuri masalah, memperbaiki tampilan, meninjau tes, serta menyusun dokumentasi. Pengguna tetap bertanggung jawab meninjau perubahan dan menjalankan verifikasi. Jangan memasukkan secret atau data pribadi ke prompt.
 
-| Alat AI | Bagian yang dibantu | Contoh prompt utama |
+| Tahap dan alat | Bagian yang dibantu | Contoh prompt utama |
 |---|---|---|
-| OpenCode dengan DeepSeek 4.1 Free | Membantu pengerjaan kode dan fitur website | Catat prompt utama yang digunakan untuk tugas ini dari riwayat sesi OpenCode. |
-| OpenCode dengan GPT 6.1 Sol | Membantu pengerjaan kode dan fitur website | Catat prompt utama yang digunakan untuk tugas ini dari riwayat sesi OpenCode. |
-| OpenCode dengan GPT 6 Luna | Membantu debugging, penyesuaian dashboard mobile, tes, dan penyusunan README pada sesi yang tersedia | "Periksa dashboard pengelola dan penghuni pada breakpoint mobile. Pertahankan identitas visual yang ada, buat susunan lebih padat tanpa menumpuk semua kartu, tambahkan tes yang relevan, lalu verifikasi perubahan." |
-| OpenCode dengan 9router | Membantu pengerjaan website; rincian bagian dan model melalui layanan ini perlu dilengkapi dari riwayat sesi | Catat prompt utama yang digunakan untuk tugas ini dari riwayat sesi OpenCode. |
+| Perancangan dokumen dan pembangunan awal. OpenCode dengan DeepSeek 4.1 Free | Menyusun dokumen perencanaan dan membantu membangun dasar website | "Rancang aplikasi manajemen kos berbasis web. Susun kebutuhan, peran pengguna, fitur utama, dan struktur awal yang sesuai dengan Laravel." |
+| Tampilan dan fitur kompleks. OpenCode dengan GPT 6.1 Sol | Membuat antarmuka dan fitur yang membutuhkan implementasi lebih kompleks | "Bangun tampilan dan fitur untuk aplikasi Kelola Kos mengikuti kebutuhan produk dan pola kode yang sudah ada. Pastikan alur pengelola dan penghuni mudah digunakan." |
+| Debugging dan pengembangan lanjutan. OpenCode dengan DeepSeek 4.1 Free, GPT 6 Luna, serta OpenRouter | Mencari penyebab masalah, memperbaiki bug, dan meningkatkan fitur maupun tampilan yang sudah ada | "Periksa dashboard pengelola dan penghuni pada tampilan mobile. Pertahankan identitas visual yang ada, buat susunannya lebih padat dan nyaman dilihat, tambahkan tes yang relevan, lalu verifikasi perubahan." |
+| Penyusunan README pada sesi ini. OpenCode dengan GPT 6 Luna | Menyesuaikan README dengan instruksi tugas dan informasi proyek | "Baca instruksi tugas dan dokumentasi proyek, lalu susun README berbahasa Indonesia yang mencakup fitur, teknologi, instalasi lokal, environment tanpa nilai rahasia, URL, penggunaan AI, dan status self-testing tanpa mengarang hasil." |
 
-Daftar alat dan model di atas mengikuti keterangan pemilik proyek. Untuk laporan, lengkapi prompt utama DeepSeek 4.1 Free, GPT 6.1 Sol, dan 9router dari riwayat masing-masing sesi, serta jelaskan bagian pekerjaan yang benar-benar dibantu. Tinjau kode yang dihasilkan, terutama autentikasi, kontrol akses, query database, dan keamanan. Verifikasi dengan tes otomatis atau pengujian manual sebelum melaporkan hasil.
+Contoh prompt di atas diringkas dari permintaan yang tercatat di percakapan dan keterangan pemilik proyek; redaksinya tidak selalu sama persis dengan prompt awal. OpenRouter dicantumkan sebagai layanan yang digunakan untuk mengakses model, bukan sebagai nama model. Jika laporan meminta nama model spesifik yang dipakai melalui OpenRouter, tambahkan nama tersebut berdasarkan riwayat sesi. Tinjau hasil AI, terutama kode autentikasi, kontrol akses, query database, dan keamanan. Verifikasi dengan tes otomatis atau pengujian manual sebelum melaporkan hasil.
 
 ## Dokumen laporan tugas
 
