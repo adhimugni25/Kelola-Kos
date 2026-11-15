@@ -45,3 +45,12 @@ php artisan boost:install
 
 Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
 </laravel-boost-guidelines>
+
+## Pelaporan penggunaan AI untuk tugas
+
+Jika membantu pekerjaan yang berkaitan dengan tugas Cyber Security, perlakukan dokumentasi penggunaan AI sebagai bagian wajib penyerahan:
+
+- README.md dan laporan PDF harus jujur mencantumkan alat AI yang digunakan, bagian pekerjaan yang dibantu, serta contoh prompt utama.
+- Jelaskan bahwa mahasiswa meninjau hasil dan memverifikasi perubahan; jangan menyatakan seluruh kode AI sudah dipahami atau aman tanpa dasar.
+- Jangan memasukkan secret, kredensial, atau data pribadi ke prompt, README, maupun laporan.
+- Catat hasil self-testing keamanan hanya setelah tes benar-benar dijalankan. Sertakan skenario, cara uji, hasil, perbaikan, dan bukti; jangan mengubah checklist menjadi klaim lulus.
