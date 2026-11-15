@@ -113,7 +113,7 @@ Kontrol yang tampak pada aplikasi meliputi autentikasi dan middleware role, peme
 | HTTPS dan security headers | Periksa domain/sertifikat aktif dan header respons di deployment | Belum dicatat; isi setelah diuji |
 | Secret repository dan dependency | Periksa riwayat/status Git serta jalankan audit dependency yang sesuai | Belum dicatat; isi setelah diuji |
 
-Temuan dari AI atau scanner harus diverifikasi manual. Laporan perlu mencatat hasil aktual (lolos/gagal), tindakan perbaikan, dan bukti; jangan mengganti status ΓÇ£belum dicatatΓÇ¥ dengan asumsi.
+Temuan dari AI atau scanner harus diverifikasi manual. Laporan perlu mencatat hasil aktual (lolos/gagal), tindakan perbaikan, dan bukti. Jangan mengganti status "belum dicatat" dengan asumsi.
 
 ## Penggunaan AI
 
@@ -121,10 +121,10 @@ AI digunakan sebagai asisten untuk memahami dan mengubah kode, menelusuri masala
 
 | Alat AI | Bagian yang dibantu | Contoh prompt utama |
 |---|---|---|
-| OpenCode (agen AI; model sesi penyusunan README: gpt-6-luna) | Menelusuri dan mengubah kode Laravel/Blade/CSS, membantu debugging dan tes, serta merapikan dokumentasi proyek | ΓÇ£Periksa dashboard pengelola dan penghuni pada breakpoint mobile. Pertahankan identitas visual yang ada, buat susunan lebih padat tanpa menumpuk semua kartu, tambahkan tes yang relevan, lalu verifikasi perubahan.ΓÇ¥ |
-| OpenCode (agen AI; model sesi penyusunan README: gpt-6-luna) | Menyusun README berdasarkan instruksi tugas dan fakta repository | ΓÇ£Baca instruksi tugas dan dokumentasi proyek, lalu susun README berbahasa Indonesia yang mencakup fitur, teknologi, instalasi lokal, environment tanpa nilai rahasia, URL, penggunaan AI, dan status self-testing tanpa mengarang hasil.ΓÇ¥ |
+| OpenCode, model gpt-6-luna | Menelusuri dan mengubah kode Laravel/Blade/CSS, membantu debugging dan tes, serta merapikan dokumentasi proyek | "Periksa dashboard pengelola dan penghuni pada breakpoint mobile. Pertahankan identitas visual yang ada, buat susunan lebih padat tanpa menumpuk semua kartu, tambahkan tes yang relevan, lalu verifikasi perubahan." |
+| OpenCode, model gpt-6-luna | Menyusun README berdasarkan instruksi tugas dan fakta repository | "Baca instruksi tugas dan dokumentasi proyek, lalu susun README berbahasa Indonesia yang mencakup fitur, teknologi, instalasi lokal, environment tanpa nilai rahasia, URL, penggunaan AI, dan status self-testing tanpa mengarang hasil." |
 
-Model yang tercantum adalah model pada sesi penyusunan README ini; untuk pekerjaan dari sesi lain, cocokkan nama/model dengan riwayat sesi masing-masing sebelum mencantumkannya di laporan. Tinjau kode yang dihasilkan, terutama autentikasi, kontrol akses, query database, dan keamanan; verifikasi dengan tes otomatis atau pengujian manual. Contoh prompt di atas merupakan ringkasan prompt utama dan boleh disesuaikan dengan permintaan yang benar-benar digunakan.
+Model tersebut tercatat pada sesi penyusunan README ini. Saya tidak dapat memastikan alat atau model yang digunakan pada sesi lain yang tidak tersedia di riwayat ini. Sebelum mengumpulkan laporan, periksa riwayat percakapan Anda dan tambahkan alat lain yang memang digunakan. Tinjau kode yang dihasilkan, terutama autentikasi, kontrol akses, query database, dan keamanan. Verifikasi dengan tes otomatis atau pengujian manual. Prompt di atas adalah contoh utama dari pekerjaan yang tercatat pada sesi ini.
 
 ## Dokumen laporan tugas
 
