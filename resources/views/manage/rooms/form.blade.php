@@ -11,7 +11,7 @@
         @include('manage.partials.nav', ['kost' => $kost])
 
         <div class="glass" style="padding: 24px; max-width: 720px;">
-            <form method="POST" action="{{ $isEdit ? route('manage.kosts.rooms.update', [$kost, $room]) : route('manage.kosts.rooms.store', $kost) }}">
+            <form method="POST" enctype="multipart/form-data" action="{{ $isEdit ? route('manage.kosts.rooms.update', [$kost, $room]) : route('manage.kosts.rooms.store', $kost) }}">
                 @csrf
                 @if ($isEdit)
                     @method('PUT')
@@ -54,6 +54,20 @@
                 <div class="field">
                     <label class="label" for="description">Catatan</label>
                     <textarea class="input" id="description" name="description" rows="3">{{ old('description', $room->description) }}</textarea>
+                </div>
+
+                <div class="field">
+                    <label class="label" for="image">Gambar kamar (opsional)</label>
+                    <input class="input @error('image') is-invalid @enderror" id="image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+                    <p class="note" style="margin-top:6px;">Format JPG, PNG, atau WEBP. Maksimal 4 MB. Gambar akan ditampilkan dengan ukuran yang seragam.</p>
+                    @error('image') <p class="error">{{ $message }}</p> @enderror
+                    @if ($room->image_path)
+                        <p class="note" style="margin-top:6px;">Gambar saat ini tersimpan. Unggah gambar baru untuk menggantinya.</p>
+                        <label class="checkbox-row" style="margin-top:8px;">
+                            <input type="checkbox" name="remove_image" value="1">
+                            <span>Hapus gambar saat ini</span>
+                        </label>
+                    @endif
                 </div>
 
                 <button type="submit" class="btn btn-primary">{{ $isEdit ? 'Simpan perubahan' : 'Tambah kamar' }}</button>

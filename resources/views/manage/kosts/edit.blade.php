@@ -22,6 +22,8 @@
                     @error('address') <p class="error">{{ $message }}</p> @enderror
                 </div>
 
+                <x-location-picker :latitude="$kost->latitude" :longitude="$kost->longitude" />
+
                 <div class="field">
                     <label class="label" for="description">Deskripsi</label>
                     <textarea class="input" id="description" name="description" rows="4">{{ old('description', $kost->description) }}</textarea>

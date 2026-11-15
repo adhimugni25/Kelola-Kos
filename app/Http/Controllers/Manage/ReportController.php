@@ -15,13 +15,17 @@ class ReportController extends Controller
     public function index(Request $request, Kost $kost, KostReport $report): View
     {
         $period = $this->period($request->query('period'));
-        $invoices = $report->invoices($kost, $period);
+        $search = trim((string) $request->query('search', ''));
+        $invoices = $report->invoices($kost, $period, $search);
+        $invoicePaginator = $report->invoiceQuery($kost, $period, $search)->paginate(20)->withQueryString();
 
         return view('manage.reports.index', [
             'kost' => $kost,
             'period' => $period,
+            'search' => $search,
             'occupancy' => $report->occupancy($kost),
             'invoices' => $invoices,
+            'invoicePaginator' => $invoicePaginator,
             'summary' => $report->summary($invoices),
         ]);
     }

@@ -4,11 +4,14 @@ namespace Tests\Feature;
 
 use App\Enums\InvoiceStatus;
 use App\Enums\LeaseStatus;
+use App\Enums\UserRole;
 use App\Mail\InvoiceIssuedMail;
 use App\Mail\ReceiptPaidMail;
 use App\Models\Invoice;
 use App\Models\Kost;
 use App\Models\Lease;
+use App\Models\Payment;
+use App\Models\PaymentChannel;
 use App\Models\PersonalService;
 use App\Models\Resident;
 use App\Models\Room;
@@ -17,7 +20,6 @@ use App\Services\InvoiceGenerator;
 use App\Services\PaymentReceiptService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ReceiptQrTest extends TestCase
@@ -100,7 +102,7 @@ class ReceiptQrTest extends TestCase
         ]);
     }
 
-    private function submittedPayment(Invoice $invoice, string $path = 'payment-proofs/1/bukti.jpg'): \App\Models\Payment
+    private function submittedPayment(Invoice $invoice, string $path = 'payment-proofs/1/bukti.jpg'): Payment
     {
         return $invoice->payments()->create([
             'kost_id' => $invoice->kost_id,
@@ -111,7 +113,7 @@ class ReceiptQrTest extends TestCase
         ]);
     }
 
-    private function approve(User $manager, Kost $kost, \App\Models\Payment $payment): void
+    private function approve(User $manager, Kost $kost, Payment $payment): void
     {
         $this->actingAs($manager)
             ->put("/manage/kosts/{$kost->id}/payments/{$payment->id}/approve")
@@ -260,6 +262,31 @@ class ReceiptQrTest extends TestCase
             ->assertSee('Lunas');
     }
 
+    public function test_manager_scan_page_exposes_camera_scanner_and_manual_fallback(): void
+    {
+        $manager = User::factory()->create(['role' => UserRole::Manager]);
+        $kost = Kost::create([
+            'name' => 'Kos Scan Kamera',
+            'slug' => 'kos-scan-kamera-'.uniqid(),
+            'address' => 'Jl. Kamera 1',
+            'gender_policy' => 'mixed',
+            'is_public' => true,
+        ]);
+        $kost->managers()->attach($manager);
+
+        $this->actingAs($manager)
+            ->get(route('manage.kosts.scan.index', $kost))
+            ->assertOk()
+            ->assertSee('data-qr-scanner', false)
+            ->assertSee('id="qr-reader"', false)
+            ->assertSee('data-qr-reader', false)
+            ->assertSee('data-qr-start', false)
+            ->assertSee('data-qr-stop', false)
+            ->assertSee('data-qr-status', false)
+            ->assertSee('id="code"', false)
+            ->assertSee('action="'.route('manage.kosts.scan.store', $kost).'"', false);
+    }
+
     public function test_manager_repairs_an_unpaid_invoice_without_creating_a_second_payment(): void
     {
         Mail::fake();
@@ -311,6 +338,20 @@ class ReceiptQrTest extends TestCase
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/period", [
             'duration_months' => 1,
             'pay_mode' => 'monthly',
+        ]);
+
+        $channel = PaymentChannel::create([
+            'kost_id' => $kost->id,
+            'type' => 'bank_transfer',
+            'label' => 'BRI',
+            'provider' => 'BRI',
+            'account_name' => 'Pemilik Kos',
+            'account_number' => '1234567890',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/payment", [
+            'payment_channel_id' => $channel->id,
         ]);
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/confirm");
 

@@ -13,14 +13,26 @@ use Illuminate\View\View;
 
 class PaymentChannelController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = trim((string) $request->query('search', ''));
+        $active = $request->query('active', '');
+
         return view('admin.channels.index', [
+            'search' => $search,
+            'active' => $active,
             'channels' => PaymentChannel::query()
                 ->forPlatform()
+                ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search): void {
+                    $query->where('label', 'like', "%{$search}%")
+                        ->orWhere('provider', 'like', "%{$search}%")
+                        ->orWhere('account_name', 'like', "%{$search}%");
+                }))
+                ->when(in_array($active, ['0', '1'], true), fn ($query) => $query->where('is_active', (bool) $active))
                 ->orderBy('sort_order')
                 ->orderBy('label')
-                ->get(),
+                ->paginate(20)
+                ->withQueryString(),
         ]);
     }
 

@@ -3,7 +3,7 @@
         <h1 class="page-title">Fasilitas</h1>
         <p class="page-subtitle">Tiga daftar terpisah: fasilitas kamar di halaman kamar, fasilitas umum tanpa harga, layanan pribadi berbayar per orang per bulan.</p>
 
-        @include('manage.partials.nav', ['kost' => $kost])
+        <x-menu-toolbar placeholder="Cari fasilitas atau layanan" :search="$search" :reset-url="route('manage.kosts.facilities.index', $kost)" />
 
         @if (session('status'))
             <p class="status">{{ session('status') }}</p>
@@ -56,6 +56,7 @@
             @empty
                 <p class="note">Belum ada fasilitas umum.</p>
             @endforelse
+            <x-menu-pagination :paginator="$facilities" />
         </section>
 
         <section>
@@ -115,6 +116,7 @@
             @empty
                 <p class="note">Belum ada layanan pribadi.</p>
             @endforelse
+            <x-menu-pagination :paginator="$services" />
         </section>
     </div>
 </x-layout>

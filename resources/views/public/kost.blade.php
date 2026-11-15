@@ -1,95 +1,157 @@
 <x-layout :title="$kost->name . ' — Kelola Kos'">
-    <div class="page">
-        <p style="margin:0 0 16px;">
-            <a href="{{ route('home') }}" class="note" style="text-decoration:none;">&larr; Semua kos</a>
+    <div class="page kost-detail-page">
+        <p class="kost-back-link">
+            <a href="{{ route('home') }}" class="note">&larr; Semua kos</a>
         </p>
 
-        <section style="display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start;margin-bottom:28px;">
-            <div style="max-width:640px;">
-                <span class="chip">{{ $kost->gender_policy->label() }}</span>
-                <h1 class="page-title" style="margin-top:12px;">{{ $kost->name }}</h1>
-                <p class="page-subtitle" style="margin-bottom:12px;">{{ $kost->address }}</p>
+        <section class="kost-detail-hero" aria-labelledby="kost-title">
+            <div class="kost-hero-content">
+                <div class="kost-eyebrow">
+                    <span class="chip">{{ $kost->gender_policy->label() }}</span>
+                </div>
+                <h1 class="page-title" id="kost-title">{{ $kost->name }}</h1>
+                <p class="kost-address">{{ $kost->address }}</p>
                 @if ($kost->description)
-                    <p class="note" style="margin:0;">{{ $kost->description }}</p>
+                    <p class="kost-description" data-kost-description>{{ $kost->description }}</p>
+                    @if (mb_strlen($kost->description) > 170)
+                        <button class="kost-description-toggle" type="button" aria-expanded="false" data-description-toggle>
+                            Lihat selengkapnya
+                        </button>
+                    @endif
                 @endif
+                <nav class="kost-section-nav" aria-label="Bagian detail kos">
+                    <a href="#rooms">Kamar <span>{{ $kost->rooms->count() }}</span></a>
+                    <a href="#facilities">Fasilitas <span>{{ $kost->sharedFacilities->count() }}</span></a>
+                    <a href="#services">Layanan <span>{{ $kost->personalServices->count() }}</span></a>
+                </nav>
             </div>
 
-            <div class="glass" style="padding:18px;min-width:240px;">
-                <p class="note" style="margin:0 0 10px;">Tertarik dengan kos ini?</p>
+            <aside class="glass kost-booking-panel" aria-label="Tindakan pemesanan">
+                <span class="kost-panel-kicker">Mulai di sini</span>
+                <h2>Pilih kamar yang cocok.</h2>
                 @guest
-                    <a href="{{ route('register') }}" class="btn btn-primary btn-block">Daftar sebagai penghuni</a>
-                    <a href="{{ route('login') }}" class="btn btn-secondary btn-block" style="margin-top:8px;">Masuk</a>
+                    <a href="{{ route('register') }}" class="btn btn-primary btn-block">Daftar untuk memesan</a>
+                    <a href="{{ route('login') }}" class="kost-login-link">Sudah punya akun? Masuk</a>
                 @else
                     @if (auth()->user()->isResident())
-                        <a href="{{ route('resident.book.identity', $kost) }}" class="btn btn-primary btn-block">Pesan kamar</a>
+                        <a href="{{ route('resident.book.identity', $kost) }}" class="btn btn-primary btn-block">Lihat kamar dan pesan</a>
                     @else
                         <a href="{{ auth()->user()->homeUrl() }}" class="btn btn-secondary btn-block">Buka dasbor</a>
                     @endif
                 @endguest
-                <p class="note" style="margin:10px 0 0;">Pemesanan kamar dilakukan setelah masuk. Tidak ada pembayaran di halaman ini.</p>
+                <p class="kost-booking-note">Ketersediaan dan biaya ditampilkan sebelum konfirmasi.</p>
+            </aside>
+        </section>
+
+        <section class="kost-detail-section" id="rooms" aria-labelledby="rooms-title">
+            <div class="kost-section-heading">
+                <div>
+                    <h2 id="rooms-title">Kamar tersedia</h2>
+                </div>
+                <p class="note">Harga per bulan. Fasilitas kamar dapat berbeda.</p>
             </div>
-        </section>
 
-        <section style="margin-bottom:28px;">
-            <h2 style="font-size:20px;margin:0 0 12px;">Kamar tersedia</h2>
-
-            @forelse ($kost->rooms as $room)
-                <div class="glass" style="padding:16px;margin-bottom:10px;">
-                    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;">
-                        <div>
-                            <span class="mono" style="font-size:17px;font-weight:600;">{{ $room->code }}</span>
-                            @if ($room->name)
-                                <span class="note">· {{ $room->name }}</span>
-                            @endif
-                        </div>
-                        <div class="mono" style="font-weight:600;">Rp{{ number_format($room->price_monthly, 0, ',', '.') }} / bulan</div>
-                    </div>
-
-                    @if ($room->facilities->isNotEmpty())
-                        <p class="note" style="margin:8px 0 0;">
-                            Termasuk: {{ $room->facilities->pluck('name')->join(', ') }}
-                        </p>
-                    @endif
-
-                    @if ($room->description)
-                        <p class="note" style="margin:6px 0 0;">{{ $room->description }}</p>
-                    @endif
+            @if ($kost->rooms->isEmpty())
+                <div class="glass kost-empty-state">
+                    <strong>Belum ada kamar yang kosong.</strong>
+                    <p class="note">Silakan kembali lagi nanti untuk melihat ketersediaan terbaru.</p>
                 </div>
-            @empty
-                <div class="glass" style="padding:20px;">
-                    <p class="note" style="margin:0;">Belum ada kamar yang kosong saat ini.</p>
-                </div>
-            @endforelse
-        </section>
-
-        <section style="margin-bottom:28px;">
-            <h2 style="font-size:20px;margin:0 0 6px;">Fasilitas umum</h2>
-            <p class="note" style="margin:0 0 12px;">Informasi saja, sudah tersedia di kos dan tidak menambah tagihan.</p>
-
-            @if ($kost->sharedFacilities->isEmpty())
-                <p class="note">Belum ada fasilitas umum yang dicatat.</p>
             @else
-                <div class="grid-cards">
-                    @foreach ($kost->sharedFacilities as $facility)
-                        <div class="glass" style="padding:14px 16px;">
-                            <div style="font-weight:600;">{{ $facility->name }}</div>
-                            @if ($facility->note)
-                                <div class="note" style="margin-top:4px;">{{ $facility->note }}</div>
-                            @endif
-                        </div>
+                <div class="kost-room-grid">
+                    @foreach ($kost->rooms as $room)
+                        <article class="glass kost-room-card">
+                            <div class="room-image-frame kost-room-image-frame">
+                                @if ($room->image_path && Storage::disk('local')->exists($room->image_path))
+                                    <img src="{{ route('rooms.image', $room) }}" alt="Gambar kamar {{ $room->code }}" class="room-image">
+                                @else
+                                    <div class="room-image-placeholder" role="img" aria-label="Kamar {{ $room->code }} belum memiliki gambar">
+                                        Kamar {{ $room->code }} belum memiliki gambar
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="kost-room-card-body">
+                                <div class="kost-room-card-heading">
+                                    <div class="kost-room-identity">
+                                        <span class="kost-room-code">Kamar {{ $room->code }}</span>
+                                        @if ($room->name)
+                                            <h3>{{ $room->name }}</h3>
+                                        @endif
+                                    </div>
+                                </div>
+                                @if ($room->facilities->isNotEmpty())
+                                    <ul class="kost-room-facilities" aria-label="Fasilitas kamar">
+                                        @foreach ($room->facilities->take(3) as $facility)
+                                            <li>{{ $facility->name }}</li>
+                                        @endforeach
+                                        @if ($room->facilities->count() > 3)
+                                            <li class="kost-room-more">+{{ $room->facilities->count() - 3 }} lainnya</li>
+                                        @endif
+                                    </ul>
+                                @endif
+                                @if ($room->description)
+                                    <details class="kost-room-details">
+                                        <summary>Detail kamar</summary>
+                                        <p>{{ $room->description }}</p>
+                                    </details>
+                                @endif
+                                <div class="kost-room-card-footer">
+                                    <div class="kost-room-price"><strong>Rp{{ number_format($room->price_monthly, 0, ',', '.') }}</strong><small>/ bulan</small></div>
+                                    @guest
+                                        <a href="{{ route('register') }}" class="kost-room-action">Pilih kamar</a>
+                                    @else
+                                        @if (auth()->user()->isResident())
+                                            <a href="{{ route('resident.book.identity', $kost) }}" class="kost-room-action">Pilih kamar</a>
+                                        @else
+                                            <span class="kost-room-action is-disabled">Khusus penghuni</span>
+                                        @endif
+                                    @endguest
+                                </div>
+                            </div>
+                        </article>
                     @endforeach
                 </div>
             @endif
         </section>
 
-        <section>
-            <h2 style="font-size:20px;margin:0 0 6px;">Layanan pribadi</h2>
-            <p class="note" style="margin:0 0 12px;">Langganan per penghuni, ditagih terpisah dari harga kamar.</p>
+        <section class="kost-detail-section" id="facilities" aria-labelledby="facilities-title">
+            <div class="kost-section-heading">
+                <div>
+                    <h2 id="facilities-title">Fasilitas umum</h2>
+                </div>
+                <p class="note">Termasuk dalam area kos.</p>
+            </div>
+
+            @if ($kost->sharedFacilities->isEmpty())
+                <p class="note">Belum ada fasilitas umum yang dicatat.</p>
+            @else
+                <div class="kost-facilities-grid">
+                    @foreach ($kost->sharedFacilities as $facility)
+                        <article class="glass kost-facility-card">
+                            <span class="kost-facility-mark" aria-hidden="true">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+                            </span>
+                            <strong>{{ $facility->name }}</strong>
+                            @if ($facility->note)
+                                <span class="note">{{ $facility->note }}</span>
+                            @endif
+                        </article>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+
+        <section class="kost-detail-section kost-services-section" id="services" aria-labelledby="services-title">
+            <div class="kost-section-heading">
+                <div>
+                    <h2 id="services-title">Layanan pribadi</h2>
+                </div>
+                <p class="note">Langganan per penghuni dan ditagih terpisah dari harga kamar.</p>
+            </div>
 
             @if ($kost->personalServices->isEmpty())
                 <p class="note">Belum ada layanan pribadi.</p>
             @else
-                <div class="glass" style="padding:8px 0;overflow-x:auto;">
+                <div class="glass table-wrap kost-services-table">
                     <table class="table">
                         <thead>
                             <tr>

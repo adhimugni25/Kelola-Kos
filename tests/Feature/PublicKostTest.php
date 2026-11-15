@@ -82,7 +82,44 @@ class PublicKostTest extends TestCase
             ->assertSee('A1-1')
             ->assertSee('AC')
             ->assertSee('Lemari')
+            ->assertSee('kost-room-details', false)
+            ->assertSee('kost-room-action', false)
+            ->assertSee('Fasilitas kamar', false)
             ->assertDontSee('A1-2');
+    }
+
+    public function test_public_kost_detail_exposes_professional_booking_layout(): void
+    {
+        $kost = $this->kost([
+            'description' => str_repeat('Kos nyaman dengan lingkungan yang tenang dan akses mudah ke fasilitas umum. ', 3),
+        ]);
+        $room = Room::create([
+            'kost_id' => $kost->id,
+            'code' => 'A1-1',
+            'price_monthly' => 750000,
+            'status' => 'available',
+        ]);
+        $room->facilities()->create(['name' => 'AC']);
+        $kost->sharedFacilities()->create(['name' => 'Musala']);
+        $kost->personalServices()->create([
+            'name' => 'WiFi',
+            'price_monthly' => 50000,
+            'is_active' => true,
+        ]);
+
+        $this->get(route('public.kosts.show', $kost))
+            ->assertOk()
+            ->assertSee('class="kost-detail-hero"', false)
+            ->assertSee('class="glass kost-booking-panel"', false)
+            ->assertSee('class="kost-room-grid"', false)
+            ->assertSee('class="room-image-frame kost-room-image-frame"', false)
+            ->assertSee('class="kost-facilities-grid"', false)
+            ->assertSee('data-description-toggle', false)
+            ->assertSee('Ketersediaan dan biaya ditampilkan sebelum konfirmasi.')
+            ->assertSee('id="rooms"', false)
+            ->assertSee('kost-services-section', false)
+            ->assertSee(route('register'), false)
+            ->assertSee(route('login'), false);
     }
 
     public function test_hidden_kost_detail_is_not_found_by_url(): void

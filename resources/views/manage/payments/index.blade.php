@@ -1,9 +1,19 @@
 <x-layout :title="'Pembayaran ' . $kost->name">
     <div class="page">
-        <h1 class="page-title">Pembayaran masuk</h1>
-        <p class="page-subtitle">Antrean bukti yang menunggu tinjauan. Setujui menyimpan status lunas lalu mengirim email bukti.</p>
-
-        @include('manage.partials.nav', ['kost' => $kost])
+        <x-menu-shell title="Pembayaran masuk" subtitle="Antrean bukti yang menunggu tinjauan. Setujui menyimpan status lunas lalu mengirim email bukti.">
+            <x-menu-toolbar placeholder="Cari penghuni atau periode" :search="$search" :reset-url="route('manage.kosts.payments.index', $kost)">
+                <x-slot:filters>
+                    <label class="menu-filter">
+                        <span>Status pembayaran</span>
+                        <select name="status">
+                            <option value="">Semua status</option>
+                            @foreach (\App\Enums\PaymentStatus::cases() as $paymentStatus)
+                                <option value="{{ $paymentStatus->value }}" @selected($status === $paymentStatus->value)>{{ $paymentStatus->label() }}</option>
+                            @endforeach
+                        </select>
+                    </label>
+                </x-slot:filters>
+            </x-menu-toolbar>
 
         @if (session('status'))
             <p class="status">{{ session('status') }}</p>
@@ -16,7 +26,7 @@
         <section style="margin-bottom: 28px;">
             <h2 style="font-size:18px;margin:0 0 10px;">Menunggu tinjauan</h2>
 
-            <div class="glass" style="padding: 8px 0; overflow-x:auto;">
+            <div class="glass table-wrap" style="padding: 8px 0;">
                 <table class="table">
                     <thead>
                         <tr>
@@ -48,12 +58,13 @@
                     </tbody>
                 </table>
             </div>
+            <x-menu-pagination :paginator="$pending" />
         </section>
 
         <section>
             <h2 style="font-size:18px;margin:0 0 10px;">Sudah ditinjau</h2>
 
-            <div class="glass" style="padding: 8px 0; overflow-x:auto;">
+            <div class="glass table-wrap" style="padding: 8px 0;">
                 <table class="table">
                     <thead>
                         <tr>
@@ -89,6 +100,8 @@
                     </tbody>
                 </table>
             </div>
+            <x-menu-pagination :paginator="$reviewed" />
         </section>
+        </x-menu-shell>
     </div>
 </x-layout>

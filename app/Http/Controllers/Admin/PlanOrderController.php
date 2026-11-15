@@ -6,7 +6,6 @@ use App\Enums\PlanOrderStatus;
 use App\Http\Controllers\Controller;
 use App\Mail\PlanOrderApprovedMail;
 use App\Mail\PlanOrderRejectedMail;
-use App\Models\AccountActivation;
 use App\Models\PlanOrder;
 use App\Services\PlanOrderApproval;
 use Illuminate\Http\RedirectResponse;
@@ -22,15 +21,25 @@ class PlanOrderController extends Controller
     public function index(Request $request): View
     {
         $status = PlanOrderStatus::tryFrom((string) $request->query('status'));
+        $search = trim((string) $request->query('search', ''));
 
         return view('admin.orders.index', [
             'status' => $status,
+            'search' => $search,
             'counts' => PlanOrder::query()
                 ->selectRaw('status, count(*) as total')
                 ->groupBy('status')
                 ->pluck('total', 'status'),
             'orders' => PlanOrder::query()
                 ->when($status, fn ($query) => $query->where('status', $status->value))
+                ->when($search !== '', function ($query) use ($search): void {
+                    $query->where(function ($query) use ($search): void {
+                        $query->where('code', 'like', "%{$search}%")
+                            ->orWhere('full_name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%")
+                            ->orWhere('kost_name', 'like', "%{$search}%");
+                    });
+                })
                 ->with('paymentChannel')
                 ->orderByDesc('created_at')
                 ->paginate(20)
@@ -44,12 +53,6 @@ class PlanOrderController extends Controller
 
         return view('admin.orders.show', [
             'order' => $order,
-            'activation' => $order->user
-                ? AccountActivation::query()
-                    ->where('user_id', $order->user->id)
-                    ->latest()
-                    ->first()
-                : null,
         ]);
     }
 
@@ -72,20 +75,18 @@ class PlanOrderController extends Controller
         }
 
         try {
-            Mail::to($result['order']->email)->send(
-                new PlanOrderApprovedMail($result['order'], $result['token'], $result['expires_at'])
-            );
+            Mail::to($result->email)->send(new PlanOrderApprovedMail($result));
         } catch (Throwable $exception) {
             report($exception);
 
             return redirect()
                 ->route('admin.orders.show', $order)
-                ->with('warning', 'Pesanan disetujui, tetapi email aktivasi gagal dikirim. Gunakan kirim ulang.');
+                ->with('warning', 'Pesanan disetujui, tetapi email konfirmasi gagal dikirim.');
         }
 
         return redirect()
             ->route('admin.orders.show', $order)
-            ->with('status', 'Pesanan disetujui. Email aktivasi dikirim ke '.$result['order']->email.'.');
+            ->with('status', 'Pesanan disetujui dan langganan diaktifkan. Email konfirmasi dikirim ke '.$result->email.'.');
     }
 
     public function reject(Request $request, PlanOrder $order, PlanOrderApproval $approval): RedirectResponse
@@ -111,26 +112,5 @@ class PlanOrderController extends Controller
         return redirect()
             ->route('admin.orders.show', $order)
             ->with('status', 'Pesanan ditolak. Email pemberitahuan dikirim ke '.$order->email.'.');
-    }
-
-    public function resend(Request $request, PlanOrder $order, PlanOrderApproval $approval): RedirectResponse
-    {
-        $result = $approval->resend($order);
-
-        try {
-            Mail::to($result['order']->email)->send(
-                new PlanOrderApprovedMail($result['order'], $result['token'], $result['expires_at'])
-            );
-        } catch (Throwable $exception) {
-            report($exception);
-
-            return redirect()
-                ->route('admin.orders.show', $order)
-                ->with('warning', 'Tautan aktivasi dibuat, tetapi email gagal dikirim.');
-        }
-
-        return redirect()
-            ->route('admin.orders.show', $order)
-            ->with('status', 'Email aktivasi dikirim ulang ke '.$result['order']->email.'.');
     }
 }

@@ -46,6 +46,14 @@ class KostController extends Controller
             'pendingPayments' => $kost->payments()
                 ->where('status', PaymentStatus::Submitted->value)
                 ->count(),
+            'activeChannels' => $kost->paymentChannels()
+                ->where('is_active', true)
+                ->count(),
+            'recentPayments' => $kost->payments()
+                ->with(['resident', 'invoice'])
+                ->orderByDesc('created_at')
+                ->limit(5)
+                ->get(),
         ]);
     }
 
@@ -74,6 +82,8 @@ class KostController extends Controller
         return $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'address' => ['required', 'string', 'max:500'],
+            'latitude' => ['present_with:longitude', 'nullable', 'required_with:longitude', 'numeric', 'between:-11.5,6.5'],
+            'longitude' => ['present_with:latitude', 'nullable', 'required_with:latitude', 'numeric', 'between:94.5,141.5'],
             'description' => ['nullable', 'string', 'max:2000'],
             'gender_policy' => ['required', Rule::in(['female', 'male', 'mixed'])],
             'is_public' => ['nullable', 'boolean'],

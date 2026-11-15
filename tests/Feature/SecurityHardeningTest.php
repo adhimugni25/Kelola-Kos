@@ -128,6 +128,17 @@ class SecurityHardeningTest extends TestCase
         $response->assertHeaderMissing('Strict-Transport-Security');
     }
 
+    public function test_csp_allows_openstreetmap_tiles_used_by_location_picker(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $this->assertStringContainsString(
+            'img-src \'self\' data: https://tile.openstreetmap.org',
+            (string) $response->headers->get('Content-Security-Policy'),
+        );
+    }
+
     public function test_hsts_is_added_only_over_https(): void
     {
         $this->kost();

@@ -17,7 +17,7 @@
                 </div>
 
                 <div class="field">
-                    <label class="label" for="password">Sandi</label>
+                    <label class="label" for="password">Password</label>
                     <input class="input @error('password') is-invalid @enderror" id="password" name="password" type="password"
                         required autocomplete="current-password">
                     @error('password')

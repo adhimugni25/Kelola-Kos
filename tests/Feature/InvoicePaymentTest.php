@@ -8,6 +8,9 @@ use App\Mail\ReceiptPaidMail;
 use App\Models\Invoice;
 use App\Models\Kost;
 use App\Models\Lease;
+use App\Models\Payment;
+use App\Models\PaymentChannel;
+use App\Models\PersonalService;
 use App\Models\Resident;
 use App\Models\Room;
 use App\Models\User;
@@ -91,7 +94,7 @@ class InvoicePaymentTest extends TestCase
         ], $attributes));
     }
 
-    private function service(Kost $kost, array $attributes = []): \App\Models\PersonalService
+    private function service(Kost $kost, array $attributes = []): PersonalService
     {
         return $kost->personalServices()->create(array_merge([
             'name' => 'WiFi',
@@ -100,7 +103,7 @@ class InvoicePaymentTest extends TestCase
         ], $attributes));
     }
 
-    private function subscribe(Resident $resident, \App\Models\PersonalService $service, ?string $startMonth = null): void
+    private function subscribe(Resident $resident, PersonalService $service, ?string $startMonth = null): void
     {
         $resident->subscriptions()->create([
             'kost_id' => $resident->kost_id,
@@ -109,7 +112,7 @@ class InvoicePaymentTest extends TestCase
         ]);
     }
 
-    private function submittedPayment(Invoice $invoice, string $path = 'payment-proofs/1/bukti.jpg'): \App\Models\Payment
+    private function submittedPayment(Invoice $invoice, string $path = 'payment-proofs/1/bukti.jpg'): Payment
     {
         return $invoice->payments()->create([
             'kost_id' => $invoice->kost_id,
@@ -147,6 +150,15 @@ class InvoicePaymentTest extends TestCase
         $kost = $this->kost();
         $room = $this->room($kost);
         $service = $this->service($kost);
+        $channel = PaymentChannel::create([
+            'kost_id' => $kost->id,
+            'type' => 'bank_transfer',
+            'label' => 'BRI',
+            'provider' => 'BRI',
+            'account_name' => 'Pemilik Kos',
+            'account_number' => '1234567890',
+            'is_active' => true,
+        ]);
 
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/identity", [
             'full_name' => $resident->name,
@@ -159,6 +171,9 @@ class InvoicePaymentTest extends TestCase
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/period", [
             'duration_months' => 2,
             'pay_mode' => 'monthly',
+        ]);
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/payment", [
+            'payment_channel_id' => $channel->id,
         ]);
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/confirm");
 
@@ -356,7 +371,7 @@ class InvoicePaymentTest extends TestCase
 
             public bool $fail = true;
 
-            public function send(\App\Models\Payment $payment): void
+            public function send(Payment $payment): void
             {
                 $this->calls++;
 

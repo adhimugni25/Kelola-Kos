@@ -28,6 +28,8 @@ class Kost extends Model
         'name',
         'slug',
         'address',
+        'latitude',
+        'longitude',
         'description',
         'is_public',
         'gender_policy',
@@ -40,6 +42,8 @@ class Kost extends Model
     {
         return [
             'is_public' => 'boolean',
+            'latitude' => 'float',
+            'longitude' => 'float',
             'gender_policy' => GenderPolicy::class,
         ];
     }

@@ -16,6 +16,7 @@ class Room extends Model
         'price_monthly',
         'status',
         'description',
+        'image_path',
     ];
 
     protected function casts(): array

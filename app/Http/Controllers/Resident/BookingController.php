@@ -8,12 +8,15 @@ use App\Enums\RoomStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Kost;
 use App\Models\Lease;
+use App\Models\PaymentChannel;
+use App\Models\PersonalService;
 use App\Models\Resident;
 use App\Models\Room;
 use App\Services\InvoiceGenerator;
 use App\Services\InvoiceMailer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -173,14 +176,14 @@ class BookingController extends Controller
             return redirect()->route('resident.book.room', $kost);
         }
 
-        return view('resident.booking.services', [
+        return view('resident.booking.services', array_merge([
             'kost' => $kost,
             'services' => $kost->personalServices()
                 ->where('is_active', true)
                 ->orderBy('name')
                 ->get(),
             'selected' => $draft['service_ids'] ?? [],
-        ]);
+        ], $this->summary($kost, $draft)));
     }
 
     public function storeServices(Request $request, Kost $kost): RedirectResponse
@@ -221,11 +224,11 @@ class BookingController extends Controller
             return redirect()->route('resident.book.services', $kost);
         }
 
-        return view('resident.booking.period', [
+        return view('resident.booking.period', array_merge([
             'kost' => $kost,
             'durationMonths' => $draft['duration_months'] ?? 1,
             'payMode' => $draft['pay_mode'] ?? 'monthly',
-        ]);
+        ], $this->summary($kost, $draft)));
     }
 
     public function storePeriod(Request $request, Kost $kost): RedirectResponse
@@ -260,7 +263,7 @@ class BookingController extends Controller
             return redirect()->route('resident.book.period', $kost);
         }
 
-        $room = Room::findOrFail($draft['room_id']);
+        $room = Room::query()->where('kost_id', $kost->id)->findOrFail($draft['room_id']);
         $services = $kost->personalServices()
             ->whereIn('id', $draft['service_ids'] ?? [])
             ->where('is_active', true)
@@ -280,6 +283,95 @@ class BookingController extends Controller
             'identity' => $draft['identity'],
             'fields' => $kost->fieldDefinitions()->get()->keyBy('id'),
             'estimate' => $this->estimate($room, $services, $draft['duration_months'], $draft['pay_mode']),
+            'monthlyTotal' => $room->price_monthly + (int) $services->sum('price_monthly'),
+        ]);
+    }
+
+    public function payment(Kost $kost): View|RedirectResponse
+    {
+        $this->ensurePublic($kost);
+        $draft = $this->draft($kost);
+
+        if (empty($draft['duration_months']) || empty($draft['pay_mode'])) {
+            return redirect()->route('resident.book.period', $kost);
+        }
+
+        $channels = PaymentChannel::query()
+            ->where('kost_id', $kost->id)
+            ->active()
+            ->orderBy('sort_order')
+            ->orderBy('label')
+            ->get()
+            ->groupBy(fn (PaymentChannel $channel) => $channel->type->value);
+
+        $room = Room::query()->where('kost_id', $kost->id)->findOrFail($draft['room_id']);
+        $services = $kost->personalServices()
+            ->whereIn('id', $draft['service_ids'] ?? [])
+            ->where('is_active', true)
+            ->get();
+
+        return view('resident.booking.payment', [
+            'kost' => $kost,
+            'channels' => $channels,
+            'selectedChannelId' => $draft['payment_channel_id'] ?? null,
+            'room' => $room,
+            'monthlyTotal' => $room->price_monthly + (int) $services->sum('price_monthly'),
+            'firstInvoiceEstimate' => $this->estimate($room, $services, $draft['duration_months'], $draft['pay_mode']),
+        ]);
+    }
+
+    public function storePayment(Request $request, Kost $kost): RedirectResponse
+    {
+        $this->ensurePublic($kost);
+        $draft = $this->draft($kost);
+
+        if (empty($draft['duration_months']) || empty($draft['pay_mode'])) {
+            return redirect()->route('resident.book.period', $kost);
+        }
+
+        $data = $request->validate([
+            'payment_channel_id' => [
+                'required',
+                'integer',
+                Rule::exists('payment_channels', 'id')->where(
+                    fn ($query) => $query->where('kost_id', $kost->id)->where('is_active', true),
+                ),
+            ],
+        ]);
+
+        $draft['payment_channel_id'] = (int) $data['payment_channel_id'];
+        $this->saveDraft($kost, $draft);
+
+        return redirect()->route('resident.book.confirmation', $kost);
+    }
+
+    public function confirmation(Kost $kost): View|RedirectResponse
+    {
+        $this->ensurePublic($kost);
+        $draft = $this->draft($kost);
+
+        if (empty($draft['payment_channel_id'])) {
+            return redirect()->route('resident.book.payment', $kost);
+        }
+
+        $channel = PaymentChannel::query()
+            ->whereKey($draft['payment_channel_id'])
+            ->where('kost_id', $kost->id)
+            ->active()
+            ->firstOrFail();
+
+        $room = Room::query()->where('kost_id', $kost->id)->findOrFail($draft['room_id']);
+        $services = $kost->personalServices()
+            ->whereIn('id', $draft['service_ids'] ?? [])
+            ->where('is_active', true)
+            ->get();
+
+        return view('resident.booking.confirmation', [
+            'kost' => $kost,
+            'channel' => $channel,
+            'room' => $room,
+            'monthlyTotal' => $room->price_monthly + (int) $services->sum('price_monthly'),
+            'firstInvoiceEstimate' => $this->estimate($room, $services, $draft['duration_months'], $draft['pay_mode']),
         ]);
     }
 
@@ -291,6 +383,10 @@ class BookingController extends Controller
 
         if (empty($draft['identity']) || empty($draft['room_id']) || empty($draft['duration_months'])) {
             return redirect()->route('resident.book.identity', $kost);
+        }
+
+        if (empty($draft['payment_channel_id'])) {
+            return redirect()->route('resident.book.payment', $kost);
         }
 
         $user = $request->user();
@@ -309,6 +405,17 @@ class BookingController extends Controller
         $invoice = null;
 
         DB::transaction(function () use ($kost, $draft, $user, $start, $end, &$invoice): void {
+            $channelExists = PaymentChannel::query()
+                ->whereKey($draft['payment_channel_id'])
+                ->where('kost_id', $kost->id)
+                ->active()
+                ->exists();
+
+            if (! $channelExists) {
+                throw ValidationException::withMessages([
+                    'payment_channel_id' => 'Kanal pembayaran tidak tersedia untuk kos ini.',
+                ]);
+            }
             $room = Room::query()
                 ->whereKey($draft['room_id'])
                 ->where('kost_id', $kost->id)
@@ -438,7 +545,27 @@ class BookingController extends Controller
     }
 
     /**
-     * @param  \Illuminate\Support\Collection<int, \App\Models\PersonalService>  $services
+     * @param  array<string, mixed>  $draft
+     * @return array{room: Room, selectedServices: Collection<int, PersonalService>, monthlyTotal: int}
+     */
+    private function summary(Kost $kost, array $draft): array
+    {
+        $room = $kost->rooms()->findOrFail($draft['room_id']);
+        $selectedServices = $kost->personalServices()
+            ->whereIn('id', $draft['service_ids'] ?? [])
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        return [
+            'room' => $room,
+            'selectedServices' => $selectedServices,
+            'monthlyTotal' => $room->price_monthly + (int) $selectedServices->sum('price_monthly'),
+        ];
+    }
+
+    /**
+     * @param  Collection<int, PersonalService>  $services
      */
     private function estimate(Room $room, $services, int $months, string $payMode): int
     {

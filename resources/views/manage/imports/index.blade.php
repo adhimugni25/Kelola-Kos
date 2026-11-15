@@ -3,7 +3,19 @@
         <h1 class="page-title">Impor data</h1>
         <p class="page-subtitle">Unggah kamar, penghuni, atau tagihan lama dari CSV/XLSX. Pratinjau dulu sebelum disimpan.</p>
 
-        @include('manage.partials.nav', ['kost' => $kost])
+        <x-menu-toolbar placeholder="Cari nama file impor" :search="$search" :reset-url="route('manage.kosts.imports.index', $kost)">
+            <x-slot:filters>
+                <label class="menu-filter">
+                    <span>Status impor</span>
+                    <select name="status">
+                        <option value="">Semua status</option>
+                        @foreach (\App\Enums\ImportStatus::cases() as $importStatus)
+                            <option value="{{ $importStatus->value }}" @selected($status === $importStatus->value)>{{ $importStatus->label() }}</option>
+                        @endforeach
+                    </select>
+                </label>
+            </x-slot:filters>
+        </x-menu-toolbar>
 
         @if (session('status'))
             <p class="status">{{ session('status') }}</p>
@@ -52,6 +64,7 @@
                 </p>
             </div>
         </div>
+        <x-menu-pagination :paginator="$imports" />
 
         <div class="glass" style="padding: 8px 0; overflow-x:auto;">
             <table class="table">

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\KostController as AdminKostController;
 use App\Http\Controllers\Admin\ManagerController;
 use App\Http\Controllers\Admin\PaymentChannelController as AdminPaymentChannelController;
@@ -27,6 +28,7 @@ use App\Http\Controllers\Resident\DocumentController;
 use App\Http\Controllers\Resident\InvoiceController as ResidentInvoiceController;
 use App\Http\Controllers\Resident\PaymentController as ResidentPaymentController;
 use App\Http\Controllers\Resident\SubscriptionController;
+use App\Http\Controllers\RoomImageController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicKostController::class, 'index'])->name('home');
@@ -71,6 +73,7 @@ Route::middleware(['auth', 'role:super_admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+        Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::resource('managers', ManagerController::class)->except(['show', 'destroy']);
         Route::get('kosts', [AdminKostController::class, 'index'])->name('kosts.index');
         Route::resource('channels', AdminPaymentChannelController::class)->except(['show', 'destroy']);
@@ -81,7 +84,6 @@ Route::middleware(['auth', 'role:super_admin'])
         Route::get('orders/{order}/proof', [AdminPlanOrderController::class, 'proof'])->name('orders.proof');
         Route::put('orders/{order}/approve', [AdminPlanOrderController::class, 'approve'])->name('orders.approve');
         Route::put('orders/{order}/reject', [AdminPlanOrderController::class, 'reject'])->name('orders.reject');
-        Route::post('orders/{order}/resend', [AdminPlanOrderController::class, 'resend'])->name('orders.resend');
         Route::get('orders/{order}', [AdminPlanOrderController::class, 'show'])->name('orders.show');
     });
 
@@ -100,6 +102,8 @@ Route::middleware(['auth', 'role:manager'])
                 Route::get('/edit', [KostController::class, 'edit'])->name('edit');
                 Route::put('/', [KostController::class, 'update'])->name('update');
 
+                Route::get('/rooms/bulk-create', [RoomController::class, 'bulkCreate'])->name('rooms.bulk-create');
+                Route::post('/rooms/bulk-create', [RoomController::class, 'bulkStore'])->name('rooms.bulk-store');
                 Route::resource('rooms', RoomController::class)->except(['show']);
 
                 Route::get('/facilities', [FacilityController::class, 'index'])->name('facilities.index');
@@ -115,6 +119,7 @@ Route::middleware(['auth', 'role:manager'])
                 Route::get('/channels', [ManagePaymentChannelController::class, 'index'])->name('channels.index');
                 Route::get('/channels/create', [ManagePaymentChannelController::class, 'create'])->name('channels.create');
                 Route::post('/channels', [ManagePaymentChannelController::class, 'store'])->name('channels.store');
+                Route::put('/channels/catalog', [ManagePaymentChannelController::class, 'saveCatalog'])->name('channels.catalog');
                 Route::get('/channels/{channel}/edit', [ManagePaymentChannelController::class, 'edit'])->name('channels.edit');
                 Route::put('/channels/{channel}', [ManagePaymentChannelController::class, 'update'])->name('channels.update');
                 Route::put('/channels/{channel}/deactivate', [ManagePaymentChannelController::class, 'deactivate'])->name('channels.deactivate');
@@ -157,6 +162,9 @@ Route::middleware(['auth', 'role:resident'])
         Route::get('/book/{kost}/period', [BookingController::class, 'period'])->name('book.period');
         Route::post('/book/{kost}/period', [BookingController::class, 'storePeriod'])->name('book.period.store');
         Route::get('/book/{kost}/review', [BookingController::class, 'review'])->name('book.review');
+        Route::get('/book/{kost}/payment', [BookingController::class, 'payment'])->name('book.payment');
+        Route::post('/book/{kost}/payment', [BookingController::class, 'storePayment'])->name('book.payment.store');
+        Route::get('/book/{kost}/confirm', [BookingController::class, 'confirmation'])->name('book.confirmation');
         Route::post('/book/{kost}/confirm', [BookingController::class, 'confirm'])->name('book.confirm');
 
         Route::get('/invoices', [ResidentInvoiceController::class, 'index'])->name('invoices.index');
@@ -170,3 +178,5 @@ Route::middleware(['auth', 'role:resident'])
 
         Route::get('/documents/{fieldValue}', [DocumentController::class, 'show'])->name('documents.show');
     });
+
+Route::get('/rooms/{room}/image', RoomImageController::class)->name('rooms.image');

@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\InvoiceStatus;
 use App\Models\Invoice;
 use App\Models\Kost;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 
 class KostReport
@@ -34,13 +35,18 @@ class KostReport
     /**
      * @return Collection<int, Invoice>
      */
-    public function invoices(Kost $kost, string $period): Collection
+    public function invoices(Kost $kost, string $period, string $search = ''): Collection
+    {
+        return $this->invoiceQuery($kost, $period, $search)->get();
+    }
+
+    public function invoiceQuery(Kost $kost, string $period, string $search = ''): HasMany
     {
         return $kost->invoices()
             ->where('period', $period)
+            ->when($search !== '', fn ($query) => $query->whereHas('resident', fn ($resident) => $resident->where('full_name', 'like', "%{$search}%")))
             ->with(['resident', 'items'])
-            ->orderBy('id')
-            ->get();
+            ->orderBy('id');
     }
 
     /**

@@ -11,14 +11,14 @@
             Pembayaran disetujui
         </p>
 
-        <h1 style="font-size:22px;margin:0 0 4px;">Aktivasi akun Kelola Kos</h1>
+        <h1 style="font-size:22px;margin:0 0 4px;">Langganan kos sudah aktif</h1>
         <p style="color:#5b6350;font-size:13px;margin:0 0 20px;">Kode pesanan {{ $order->code }}</p>
 
         <p style="font-size:14px;margin:0 0 4px;">Halo {{ $order->full_name }},</p>
         <p style="font-size:14px;line-height:1.6;margin:0 0 18px;">
             Pembayaran paket <strong>{{ $order->plan_label }}</strong> untuk
-            <strong>{{ $order->kost_name }}</strong> sudah kami konfirmasi.
-            Buka tautan berikut untuk membuat sandi akun pengelola Anda.
+            <strong>{{ $order->kost_name }}</strong> sudah kami konfirmasi dan langganan kos telah diaktifkan.
+            Akun pengelola dibuat terpisah oleh pemilik sistem.
         </p>
 
         <table style="border-collapse:collapse;font-size:14px;width:100%;">
@@ -38,21 +38,8 @@
             </tbody>
         </table>
 
-        <p style="margin:22px 0 0;">
-            <a href="{{ url('/aktivasi/'.$token) }}"
-                style="background:#bbff00;border-radius:999px;color:#1c2114;display:inline-block;font-size:14px;font-weight:700;padding:12px 22px;text-decoration:none;">
-                Buat sandi akun
-            </a>
-        </p>
-
         <p style="color:#5b6350;font-size:12px;line-height:1.6;margin:18px 0 0;">
-            Tautan berlaku sampai {{ $expiresAt->format('d/m/Y H:i') }}. Sandi hanya dibuat oleh Anda
-            melalui tautan ini; kami tidak pernah mengirimkan sandi lewat email.
-        </p>
-
-        <p style="color:#5b6350;font-size:12px;line-height:1.6;margin:18px 0 0;">
-            Jika tombol tidak berfungsi, buka tautan ini:<br>
-            <span style="font-family:monospace;word-break:break-all;">{{ url('/aktivasi/'.$token) }}</span>
+            Jika Anda membutuhkan akses pengelolaan, hubungi pemilik sistem untuk pembuatan akun pengelola.
         </p>
     </div>
 </body>

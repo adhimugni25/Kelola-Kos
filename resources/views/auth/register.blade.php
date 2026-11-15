@@ -26,7 +26,7 @@
                 </div>
 
                 <div class="field">
-                    <label class="label" for="password">Sandi</label>
+                    <label class="label" for="password">Password</label>
                     <input class="input @error('password') is-invalid @enderror" id="password" name="password" type="password"
                         required autocomplete="new-password">
                     <p class="note" style="margin-top:6px;">Minimal 10 karakter, ada huruf dan angka.</p>
@@ -36,7 +36,7 @@
                 </div>
 
                 <div class="field">
-                    <label class="label" for="password_confirmation">Ulangi sandi</label>
+                    <label class="label" for="password_confirmation">Ulangi password</label>
                     <input class="input" id="password_confirmation" name="password_confirmation" type="password"
                         required autocomplete="new-password">
                 </div>

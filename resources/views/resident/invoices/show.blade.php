@@ -99,8 +99,8 @@
                 <p class="note" style="margin:0;">Bukti sudah masuk. Pengelola kos akan menyetujui atau menolak. Kamu tidak bisa mengubah status sendiri.</p>
             </div>
         @else
-            <div class="glass" style="padding: 20px;">
-                <h2 style="font-size:18px;margin:0 0 8px;">Bayar tagihan</h2>
+            <div class="glass booking-panel invoice-pay-panel">
+                <h2 class="booking-panel-title">Bayar tagihan</h2>
 
                 @if ($invoice->status->value === 'rejected' && $latestPayment?->reject_reason)
                     <p class="note" style="margin:0 0 12px;color:var(--danger);">
@@ -108,7 +108,10 @@
                     </p>
                 @endif
 
-                <p class="note" style="margin:0 0 12px;">Nominal: <span class="mono">Rp{{ number_format($invoice->total(), 0, ',', '.') }}</span></p>
+                <div class="booking-amount-box">
+                    <span>Nominal yang harus dibayar</span>
+                    <strong>Rp{{ number_format($invoice->total(), 0, ',', '.') }}</strong>
+                </div>
 
                 @if ($channels->isEmpty())
                     <div style="margin-bottom:16px;">
@@ -125,78 +128,107 @@
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('resident.invoices.payments.store', $invoice) }}" enctype="multipart/form-data">
+                <form method="POST" action="{{ route('resident.invoices.payments.store', $invoice) }}" enctype="multipart/form-data" class="invoice-pay-form">
                     @csrf
 
-                    <div class="field">
-                        <label class="label" for="payment_channel_id">Kanal pembayaran</label>
-                        <select class="input" id="payment_channel_id" name="payment_channel_id" required>
-                            <option value="">Pilih kanal pembayaran</option>
-                            @foreach ($channels as $channel)
-                                <option value="{{ $channel->id }}" @selected((string) old('payment_channel_id') === (string) $channel->id)>
-                                    {{ $channel->label }} — {{ $channel->type->label() }}
-                                </option>
+                    @php
+                        $channelTypes = [
+                            'bank_transfer' => 'Transfer bank',
+                            'virtual_account' => 'Virtual account',
+                            'ewallet' => 'E-Wallet',
+                            'qris' => 'QRIS',
+                        ];
+                        $activeChannels = $channels->groupBy(fn ($channel): string => $channel->type->value);
+                        $hasCash = true;
+                        $oldChannelId = (string) old('payment_channel_id', '');
+                        $initialType = $channels->first(fn ($channel): bool => (string) $channel->id === $oldChannelId)?->type->value
+                            ?? $activeChannels->keys()->first();
+                        $hasPaymentTabs = $activeChannels->isNotEmpty();
+                    @endphp
+
+                    @if ($hasPaymentTabs)
+                        <fieldset class="invoice-payment-methods">
+                            <legend class="booking-panel-title">Pilih metode pembayaran</legend>
+                            <div class="booking-payment-tabs" role="tablist" aria-label="Jenis metode pembayaran">
+                                @foreach ($channelTypes as $type => $label)
+                                    @if ($activeChannels->has($type))
+                                        <button type="button" class="booking-payment-tab" id="invoice-tab-{{ $type }}" role="tab"
+                                            aria-controls="invoice-panel-{{ $type }}" aria-selected="{{ $type === $initialType ? 'true' : 'false' }}"
+                                            tabindex="{{ $type === $initialType ? '0' : '-1' }}" data-payment-tab="{{ $type }}">
+                                            {{ $label }}
+                                        </button>
+                                    @endif
+                                @endforeach
+                            </div>
+
+                            @foreach ($channelTypes as $type => $label)
+                                @if ($activeChannels->has($type))
+                                    <div class="booking-payment-content" id="invoice-panel-{{ $type }}" role="tabpanel"
+                                        aria-labelledby="invoice-tab-{{ $type }}" data-payment-panel="{{ $type }}"
+                                        @if ($type !== $initialType) hidden @endif>
+                                        <div class="booking-channel-list">
+                                            @foreach ($activeChannels[$type] as $channel)
+                                                @php
+                                                    $logo = \App\Services\PaymentCatalog::logoFor($channel->type, $channel->provider);
+                                                    $selected = $oldChannelId === (string) $channel->id;
+                                                @endphp
+                                                <label class="booking-channel-card {{ $selected ? 'is-selected' : '' }}" data-channel-card>
+                                                    <input type="radio" name="payment_channel_id" value="{{ $channel->id }}"
+                                                        @checked($selected) @if ($type === $initialType) required @endif data-payment-choice>
+                                                    @if ($logo)
+                                                        <span class="booking-channel-logo">
+                                                            <img src="{{ asset($logo) }}" alt="Logo {{ $channel->provider ?: $channel->label }}" width="96" height="40">
+                                                        </span>
+                                                    @else
+                                                        <span class="booking-channel-name-mark" aria-hidden="true">{{ strtoupper(mb_substr($channel->provider ?: $channel->label, 0, 2)) }}</span>
+                                                    @endif
+                                                    <span class="booking-channel-copy">
+                                                        <strong>{{ $channel->provider ?: $channel->label }}</strong>
+                                                        <span class="booking-channel-meta">{{ $channel->type->label() }}</span>
+                                                        @if ($channel->account_number)
+                                                            <span class="booking-channel-meta mono">{{ $channel->account_number }}@if ($channel->account_name) · a.n. {{ $channel->account_name }}@endif</span>
+                                                        @endif
+                                                    </span>
+                                                    <span class="booking-channel-check" aria-hidden="true">✓</span>
+                                                    @if ($channel->instructions)
+                                                        <span class="booking-channel-qr booking-channel-instructions">{{ $channel->instructions }}</span>
+                                                    @endif
+                                                    @if ($channel->qrDataUri())
+                                                        <span class="booking-channel-qr">
+                                                            <img src="{{ $channel->qrDataUri() }}" alt="QRIS {{ $channel->label }}" width="220" height="220">
+                                                        </span>
+                                                    @endif
+                                                </label>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
                             @endforeach
-                            <option value="cash" @selected(old('payment_channel_id') === 'cash')>Tunai ke pengelola</option>
-                        </select>
+                        </fieldset>
+                    @endif
+
+                    <div class="field invoice-cash-choice">
+                        <label class="booking-choice">
+                            <input type="radio" name="payment_channel_id" value="cash" @checked($oldChannelId === 'cash') @required(! $hasPaymentTabs)>
+                            <span>
+                                <strong>Tunai ke pengelola</strong>
+                                <span class="note">Pilih bila pembayaran diserahkan langsung.</span>
+                            </span>
+                        </label>
                         @error('payment_channel_id') <p class="error">{{ $message }}</p> @enderror
                         @error('method') <p class="error">{{ $message }}</p> @enderror
                     </div>
 
-                    @foreach ($channels as $channel)
-                        <div class="channel-detail"
-                            data-channel-id="{{ $channel->id }}"
-                            data-channel-detail
-                            style="display:none;margin:0 0 16px;border:1px solid var(--line);border-radius:12px;padding:14px;">
-                            <p style="margin:0 0 6px;font-weight:600;">{{ $channel->label }}</p>
-                            <p class="note" style="margin:0;">{{ $channel->type->label() }}</p>
-
-                            @if ($channel->provider || $channel->account_number)
-                                <p style="margin:6px 0 0;font-size:15px;">
-                                    <strong>{{ $channel->provider ?: $channel->label }}</strong>
-                                    @if ($channel->account_number)
-                                        <span class="mono">{{ $channel->account_number }}</span>
-                                        · a.n. {{ $channel->account_name ?: '—' }}
-                                    @endif
-                                </p>
-                            @endif
-
-                            @if ($channel->instructions)
-                                <p class="note" style="margin:8px 0 0;white-space:pre-line;">{{ $channel->instructions }}</p>
-                            @endif
-
-                            @if ($channel->qrDataUri())
-                                <img src="{{ $channel->qrDataUri() }}" alt="QRIS {{ $channel->label }}"
-                                    style="background:#fff;border-radius:12px;margin-top:12px;max-width:220px;padding:8px;">
-                            @endif
-                        </div>
-                    @endforeach
-
                     <div class="field">
-                        <label class="label" for="proof">Foto bukti</label>
+                        <label class="label" for="proof">Bukti transaksi</label>
                         <input class="input" id="proof" name="proof" type="file" accept=".jpg,.jpeg,.png,.pdf" required>
-                        <p class="note" style="margin-top:6px;">JPG, PNG, atau PDF, maksimal 4 MB.</p>
+                        <p class="note invoice-upload-note">JPG, PNG, atau PDF, maksimal 4 MB.</p>
                         @error('proof') <p class="error">{{ $message }}</p> @enderror
                     </div>
 
-                    <button type="submit" class="btn btn-primary">Kirim bukti</button>
+                    <button type="submit" class="btn btn-primary">Kirim bukti pembayaran</button>
                 </form>
 
-                <script>
-                    (function () {
-                        const select = document.getElementById('payment_channel_id');
-                        const details = document.querySelectorAll('[data-channel-detail]');
-
-                        function sync() {
-                            details.forEach(function (node) {
-                                node.style.display = node.dataset.channelId === select.value ? 'block' : 'none';
-                            });
-                        }
-
-                        select.addEventListener('change', sync);
-                        sync();
-                    })();
-                </script>
             </div>
         @endif
     </div>

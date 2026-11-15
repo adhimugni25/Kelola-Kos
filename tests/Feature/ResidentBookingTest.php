@@ -6,7 +6,7 @@ use App\Enums\LeaseStatus;
 use App\Enums\UserRole;
 use App\Models\Kost;
 use App\Models\Lease;
-use App\Models\PersonalService;
+use App\Models\PaymentChannel;
 use App\Models\Resident;
 use App\Models\ResidentFieldValue;
 use App\Models\Room;
@@ -49,6 +49,21 @@ class ResidentBookingTest extends TestCase
         ], $attributes));
     }
 
+    private function channel(Kost $kost, array $attributes = []): PaymentChannel
+    {
+        return PaymentChannel::create(array_merge([
+            'kost_id' => $kost->id,
+            'type' => 'bank_transfer',
+            'label' => 'BRI',
+            'provider' => 'BRI',
+            'account_name' => 'Pemilik Kos',
+            'account_number' => '1234567890',
+            'instructions' => 'Transfer sesuai nominal tagihan.',
+            'is_active' => true,
+            'sort_order' => 1,
+        ], $attributes));
+    }
+
     private function identity(User $resident, Kost $kost, array $overrides = [])
     {
         return $this->actingAs($resident)->post("/resident/book/{$kost->id}/identity", array_merge([
@@ -63,6 +78,7 @@ class ResidentBookingTest extends TestCase
         $resident = $this->residentUser();
         $kost = $this->kost(['name' => 'Kos Tanpa Isian']);
         $room = $this->room($kost);
+        $channel = $this->channel($kost);
         $service = $kost->personalServices()->create([
             'name' => 'WiFi',
             'price_monthly' => 50000,
@@ -91,6 +107,10 @@ class ResidentBookingTest extends TestCase
             ->assertSee('A1-1')
             ->assertSee('WiFi');
 
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/payment", [
+            'payment_channel_id' => $channel->id,
+        ])->assertRedirect("/resident/book/{$kost->id}/confirm");
+
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/confirm")
             ->assertRedirectContains('/resident/invoices/');
 
@@ -106,6 +126,87 @@ class ResidentBookingTest extends TestCase
 
         $this->assertSame($service->id, $subscription->personal_service_id);
         $this->assertSame(now()->startOfMonth()->toDateString(), $subscription->start_month->toDateString());
+    }
+
+    public function test_room_selection_shows_image_or_equal_sized_placeholder(): void
+    {
+        Storage::fake('local');
+        $resident = $this->residentUser();
+        $kost = $this->kost();
+        $withImage = $this->room($kost, [
+            'code' => 'A1-1',
+            'image_path' => 'room-images/'.$kost->id.'/room.webp',
+        ]);
+        $withoutImage = $this->room($kost, ['code' => 'A1-2']);
+        Storage::disk('local')->put($withImage->image_path, 'fake-image');
+
+        $this->identity($resident, $kost);
+
+        $this->actingAs($resident)
+            ->get(route('resident.book.room', $kost))
+            ->assertOk()
+            ->assertSee('class="room-image-frame"', false)
+            ->assertSee('class="room-selection-grid booking-room-grid"', false)
+            ->assertSee('class="glass room-selection-card"', false)
+            ->assertSee('class="room-selection-content"', false)
+            ->assertSee(route('rooms.image', $withImage), false)
+            ->assertSee('alt="Gambar kamar A1-1"', false)
+            ->assertSee('class="room-image-placeholder"', false)
+            ->assertSee('Kamar A1-2 belum memiliki gambar', false);
+    }
+
+    public function test_payment_step_groups_active_channels_and_rejects_channels_from_another_kost(): void
+    {
+        $resident = $this->residentUser();
+        $kost = $this->kost();
+        $room = $this->room($kost);
+        $channel = $this->channel($kost);
+        $otherChannel = $this->channel($this->kost(['name' => 'Kos Lain']), ['label' => 'BNI']);
+
+        $this->identity($resident, $kost);
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/room", ['room_id' => $room->id]);
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/services", []);
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/period", [
+            'duration_months' => 1,
+            'pay_mode' => 'monthly',
+        ]);
+
+        $this->actingAs($resident)->get("/resident/book/{$kost->id}/payment")
+            ->assertOk()
+            ->assertSee('Transfer bank')
+            ->assertSee('BRI')
+            ->assertSee('images/payment/bri.svg', false)
+            ->assertSee('1234567890')
+            ->assertSee('Pemilik Kos');
+
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/payment", [
+            'payment_channel_id' => $otherChannel->id,
+        ])->assertSessionHasErrors('payment_channel_id');
+
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/payment", [
+            'payment_channel_id' => $channel->id,
+        ])->assertRedirect("/resident/book/{$kost->id}/confirm");
+    }
+
+    public function test_review_does_not_create_booking_until_payment_is_selected(): void
+    {
+        $resident = $this->residentUser();
+        $kost = $this->kost();
+        $room = $this->room($kost);
+        $this->channel($kost);
+
+        $this->identity($resident, $kost);
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/room", ['room_id' => $room->id]);
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/services", []);
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/period", [
+            'duration_months' => 1,
+            'pay_mode' => 'monthly',
+        ]);
+
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/confirm")
+            ->assertRedirect("/resident/book/{$kost->id}/payment");
+
+        $this->assertSame(0, Lease::count());
     }
 
     public function test_required_custom_text_field_blocks_booking(): void
@@ -131,6 +232,7 @@ class ResidentBookingTest extends TestCase
         $other = $this->residentUser(['email' => 'lain@example.test']);
         $kost = $this->kost(['name' => 'Kos Wajib KTP']);
         $room = $this->room($kost);
+        $channel = $this->channel($kost);
         $field = $kost->fieldDefinitions()->create([
             'key' => 'ktp_photo',
             'label' => 'Foto KTP',
@@ -152,6 +254,9 @@ class ResidentBookingTest extends TestCase
             'duration_months' => 1,
             'pay_mode' => 'upfront',
         ]);
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/payment", [
+            'payment_channel_id' => $channel->id,
+        ]);
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/confirm")->assertRedirectContains('/resident/invoices/');
 
         $value = ResidentFieldValue::query()
@@ -172,6 +277,7 @@ class ResidentBookingTest extends TestCase
         $resident = $this->residentUser();
         $kost = $this->kost();
         $room = $this->room($kost);
+        $channel = $this->channel($kost);
 
         $this->identity($resident, $kost);
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/room", ['room_id' => 999999])
@@ -182,6 +288,9 @@ class ResidentBookingTest extends TestCase
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/period", [
             'duration_months' => 1,
             'pay_mode' => 'monthly',
+        ]);
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/payment", [
+            'payment_channel_id' => $channel->id,
         ]);
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/confirm")->assertRedirectContains('/resident/invoices/');
 
@@ -344,7 +453,10 @@ class ResidentBookingTest extends TestCase
         ]);
 
         $this->actingAs($resident)->get("/resident/book/{$kost->id}")
-            ->assertOk()->assertSee('Pesan kamar')->assertSee('NIK');
+            ->assertOk()
+            ->assertSee('Formulir Pemesanan Kamar')
+            ->assertSee('booking-crumbs', false)
+            ->assertSee('NIK');
 
         $this->identity($resident, $kost, ['fields' => [$kost->fieldDefinitions()->first()->id => '3171000000000001']]);
 
@@ -354,12 +466,19 @@ class ResidentBookingTest extends TestCase
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/room", ['room_id' => $room->id]);
 
         $this->actingAs($resident)->get("/resident/book/{$kost->id}/services")
-            ->assertOk()->assertSee('WiFi');
+            ->assertOk()
+            ->assertSee('WiFi')
+            ->assertSee('Formulir Pemesanan Kamar')
+            ->assertSee('Estimasi rincian biaya')
+            ->assertSee('Total per bulan');
 
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/services", ['services' => [$service->id]]);
 
         $this->actingAs($resident)->get("/resident/book/{$kost->id}/period")
-            ->assertOk()->assertSee('Durasi dan cara bayar');
+            ->assertOk()
+            ->assertSee('Durasi dan cara bayar')
+            ->assertSee('Tanggal selesai estimasi')
+            ->assertSee('Rp800.000');
 
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/period", [
             'duration_months' => 2,
@@ -369,12 +488,19 @@ class ResidentBookingTest extends TestCase
         $this->actingAs($resident)->get("/resident/book/{$kost->id}/review")
             ->assertOk()->assertSee('Tinjau pesanan')->assertSee('WiFi');
 
+        $this->channel($kost);
+        $this->actingAs($resident)->post("/resident/book/{$kost->id}/payment", [
+            'payment_channel_id' => $kost->paymentChannels()->first()->id,
+        ]);
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/confirm");
 
         $this->actingAs($resident)->get('/resident')
             ->assertOk()
             ->assertSee('Kos Melati')
             ->assertSee('A1-1')
-            ->assertSee('WiFi');
+            ->assertSee('WiFi')
+            ->assertSee('resident-dashboard-summary', false)
+            ->assertSee('resident-dashboard-invoices', false)
+            ->assertSee('resident-dashboard-leases', false);
     }
 }

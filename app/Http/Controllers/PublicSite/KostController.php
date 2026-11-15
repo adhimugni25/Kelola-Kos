@@ -20,7 +20,25 @@ class KostController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('public.home', ['kosts' => $kosts]);
+        $partnerLocations = Kost::query()
+            ->where('is_public', true)
+            ->whereBetween('latitude', [-11.5, 6.5])
+            ->whereBetween('longitude', [94.5, 141.5])
+            ->whereHas('subscriptions', fn ($query) => $query
+                ->where('status', 'active')
+                ->whereDate('starts_on', '<=', today())
+                ->whereDate('ends_on', '>=', today()))
+            ->orderBy('name')
+            ->get(['slug', 'name', 'address', 'latitude', 'longitude'])
+            ->map(fn (Kost $kost): array => [
+                'name' => $kost->name,
+                'address' => $kost->address,
+                'latitude' => $kost->latitude,
+                'longitude' => $kost->longitude,
+                'url' => route('public.kosts.show', $kost),
+            ]);
+
+        return view('public.home', compact('kosts', 'partnerLocations'));
     }
 
     public function show(Kost $kost): View

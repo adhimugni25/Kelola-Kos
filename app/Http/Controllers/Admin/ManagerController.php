@@ -14,14 +14,23 @@ use Illuminate\View\View;
 
 class ManagerController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $search = trim((string) $request->query('search', ''));
+
         return view('admin.managers.index', [
+            'search' => $search,
             'managers' => User::query()
                 ->where('role', UserRole::Manager)
                 ->with('kosts')
+                ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search): void {
+                    $query->where('name', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%")
+                        ->orWhereHas('kosts', fn ($query) => $query->where('name', 'like', "%{$search}%"));
+                }))
                 ->orderBy('name')
-                ->get(),
+                ->paginate(20)
+                ->withQueryString(),
             'kosts' => Kost::orderBy('name')->get(),
         ]);
     }
@@ -29,7 +38,7 @@ class ManagerController extends Controller
     public function create(): View
     {
         return view('admin.managers.form', [
-            'manager' => new User(),
+            'manager' => new User,
             'kosts' => Kost::orderBy('name')->get(),
         ]);
     }

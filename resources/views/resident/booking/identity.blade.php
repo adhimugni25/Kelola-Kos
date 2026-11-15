@@ -1,37 +1,33 @@
 <x-layout :title="'Pesan ' . $kost->name">
-    <div class="page" style="max-width: 820px;">
-        <p style="margin:0 0 12px;">
-            <a href="{{ route('public.kosts.show', $kost) }}" class="note" style="text-decoration:none;">&larr; Kembali ke detail kos</a>
-        </p>
-
-        <h1 class="page-title">Pesan kamar</h1>
-        <p class="page-subtitle">{{ $kost->name }} · identitas penghuni</p>
-
-        @include('resident.booking.steps', ['current' => 0])
+    <div class="page booking-page">
+        @include('resident.booking.header', ['current' => 0])
 
         @if ($errors->any())
-            <p class="status" style="border-color: var(--danger); color: var(--danger);">{{ $errors->first() }}</p>
+            <p class="status booking-alert" role="alert">{{ $errors->first() }}</p>
         @endif
 
-        <div class="glass" style="padding: 24px;">
-            <form method="POST" action="{{ route('resident.book.identity.store', $kost) }}" enctype="multipart/form-data">
-                @csrf
+        <form class="booking-form" method="POST" action="{{ route('resident.book.identity.store', $kost) }}" enctype="multipart/form-data">
+            @csrf
+            <section class="glass booking-panel" aria-labelledby="identity-title">
+                <h2 class="booking-panel-title" id="identity-title">Data identitas penghuni</h2>
+                <p class="booking-panel-note">Isi data sesuai dokumen identitas. Data ini digunakan untuk administrasi sewa.</p>
 
-                <div class="field">
+                <div class="booking-fields-grid">
+                <div class="field booking-field">
                     <label class="label" for="full_name">Nama lengkap</label>
                     <input class="input @error('full_name') is-invalid @enderror" id="full_name" name="full_name"
                         value="{{ old('full_name', $identity['full_name'] ?? '') }}" required>
                     @error('full_name') <p class="error">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="field">
+                <div class="field booking-field">
                     <label class="label" for="phone">Telepon</label>
                     <input class="input @error('phone') is-invalid @enderror" id="phone" name="phone"
                         value="{{ old('phone', $identity['phone'] ?? '') }}" required>
                     @error('phone') <p class="error">{{ $message }}</p> @enderror
                 </div>
 
-                <div class="field">
+                <div class="field booking-field">
                     <label class="label" for="email">Email tagihan</label>
                     <input class="input @error('email') is-invalid @enderror" id="email" name="email" type="email"
                         value="{{ old('email', $identity['email'] ?? '') }}" required>
@@ -39,7 +35,7 @@
                 </div>
 
                 @foreach ($fields as $field)
-                    <div class="field">
+                    <div class="field booking-field">
                         <label class="label" for="field-{{ $field->id }}">
                             {{ $field->label }}
                             @if ($field->is_required)
@@ -61,9 +57,11 @@
                         @error('fields.'.$field->id) <p class="error">{{ $message }}</p> @enderror
                     </div>
                 @endforeach
-
+                </div>
+            </section>
+            <div class="booking-actions booking-actions-end">
                 <button type="submit" class="btn btn-primary">Lanjut pilih kamar</button>
-            </form>
-        </div>
+            </div>
+        </form>
     </div>
 </x-layout>

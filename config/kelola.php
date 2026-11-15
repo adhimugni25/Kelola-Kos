@@ -53,9 +53,9 @@ return [
     */
 
     'plans' => [
-        ['months' => 3, 'label' => '3 bulan', 'price' => 450000, 'note' => 'Cocok untuk mencoba dan menata data awal.'],
-        ['months' => 6, 'label' => '6 bulan', 'price' => 800000, 'note' => 'Untuk kos yang mulai rutin menagih.'],
-        ['months' => 12, 'label' => '12 bulan', 'price' => 1400000, 'note' => 'Paling hemat untuk operasional setahun.'],
+        ['months' => 3, 'label' => '3 bulan', 'price' => 450000, 'note' => 'Coba dulu, tanpa komitmen panjang.'],
+        ['months' => 6, 'label' => '6 bulan', 'price' => 800000, 'note' => 'Untuk penagihan yang sudah rutin.'],
+        ['months' => 12, 'label' => '12 bulan', 'price' => 1400000, 'note' => 'Operasional setahun, paling hemat.'],
     ],
 
     /*
@@ -78,6 +78,37 @@ return [
             ['question' => 'Bagaimana cara membayar?', 'answer' => 'Pilih kanal yang tersedia, bayar sesuai instruksi, lalu unggah bukti di halaman pesanan.'],
             ['question' => 'Berapa lama akun aktif?', 'answer' => 'Akun aktif setelah tautan aktivasi dipakai. Masa aktif dihitung sesuai paket yang dibeli.'],
             ['question' => 'Apakah data kos saya terlihat kos lain?', 'answer' => 'Tidak. Setiap pengelola hanya bisa membuka kos yang terhubung ke akunnya.'],
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Katalog metode pembayaran
+    |--------------------------------------------------------------------------
+    |
+    | Penyedia tetap yang bisa diaktifkan pengelola per kos. Pengelola hanya
+    | mengisi rekening dan menyalakan switch, bukan membuat kanal baru.
+    | Logo berasal dari Wikimedia Commons dan situs resmi penyedia.
+    |
+    */
+
+    'payment_catalog' => [
+        'bank_transfer' => [
+            ['code' => 'bca', 'label' => 'BCA', 'provider' => 'BCA', 'logo' => 'images/payment/bca.svg'],
+            ['code' => 'bri', 'label' => 'BRI', 'provider' => 'BRI', 'logo' => 'images/payment/bri.svg'],
+            ['code' => 'bjb', 'label' => 'BJB', 'provider' => 'BJB', 'logo' => 'images/payment/bjb.svg'],
+            ['code' => 'mandiri', 'label' => 'Mandiri', 'provider' => 'Mandiri', 'logo' => 'images/payment/mandiri.svg'],
+            ['code' => 'bni', 'label' => 'BNI', 'provider' => 'BNI', 'logo' => 'images/payment/bni.svg'],
+        ],
+        'ewallet' => [
+            ['code' => 'dana', 'label' => 'DANA', 'provider' => 'DANA', 'logo' => 'images/payment/dana.svg'],
+            ['code' => 'ovo', 'label' => 'OVO', 'provider' => 'OVO', 'logo' => 'images/payment/ovo.svg'],
+            ['code' => 'gopay', 'label' => 'GoPay', 'provider' => 'GoPay', 'logo' => 'images/payment/gopay.svg'],
+            ['code' => 'shopeepay', 'label' => 'ShopeePay', 'provider' => 'ShopeePay', 'logo' => 'images/payment/shopeepay.svg'],
+            ['code' => 'linkaja', 'label' => 'LinkAja', 'provider' => 'LinkAja', 'logo' => 'images/payment/linkaja.svg'],
+        ],
+        'qris' => [
+            ['code' => 'qris', 'label' => 'QRIS', 'provider' => 'QRIS', 'logo' => 'images/payment/qris.svg'],
         ],
     ],
 

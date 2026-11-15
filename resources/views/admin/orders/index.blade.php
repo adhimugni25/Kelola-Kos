@@ -1,31 +1,38 @@
 <x-layout title="Pesanan Langganan — Kelola Kos">
     <div class="page">
-        <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;">
-            <div>
-                <h1 class="page-title">Pesanan langganan</h1>
-                <p class="page-subtitle">Pesanan paket dari pemilik kos. Konfirmasi setelah bukti pembayaran diperiksa.</p>
-            </div>
-        </div>
-
-        @include('admin.partials.nav')
+        <x-menu-shell title="Pesanan langganan" subtitle="Pesanan paket dari pemilik kos. Konfirmasi setelah bukti pembayaran diperiksa.">
 
         @if (session('status'))
             <p class="status">{{ session('status') }}</p>
         @endif
 
+        <x-menu-toolbar placeholder="Cari kode, nama, email, atau kos" :search="$search" :reset-url="route('admin.orders.index')">
+            <x-slot:filters>
+                <label class="menu-filter">
+                    <span>Status pesanan</span>
+                    <select name="status">
+                        <option value="">Semua status</option>
+                        @foreach (\App\Enums\PlanOrderStatus::cases() as $case)
+                            <option value="{{ $case->value }}" @selected($status === $case)>{{ $case->label() }}</option>
+                        @endforeach
+                    </select>
+                </label>
+            </x-slot:filters>
+        </x-menu-toolbar>
+
         <div class="glass" style="padding:12px 16px;margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;">
-            <a href="{{ route('admin.orders.index') }}" class="chip {{ $status === null ? 'chip-paid' : '' }}" style="text-decoration:none;">
+            <a href="{{ route('admin.orders.index') }}" class="chip {{ $status === null ? 'chip-paid' : '' }}" style="text-decoration:none;" @if ($status === null) aria-current="true" @endif>
                 Semua
             </a>
             @foreach (\App\Enums\PlanOrderStatus::cases() as $case)
                 <a href="{{ route('admin.orders.index', ['status' => $case->value]) }}"
-                    class="chip {{ $status === $case ? 'chip-paid' : '' }}" style="text-decoration:none;">
+                    class="chip {{ $status === $case ? 'chip-paid' : '' }}" style="text-decoration:none;" @if ($status === $case) aria-current="true" @endif>
                     {{ $case->label() }} ({{ (int) ($counts[$case->value] ?? 0) }})
                 </a>
             @endforeach
         </div>
 
-        <div class="glass" style="padding: 8px 0; overflow-x:auto;">
+        <div class="glass table-wrap" style="padding: 8px 0;">
             <table class="table">
                 <thead>
                     <tr>
@@ -56,7 +63,7 @@
                                 </span>
                             </td>
                             <td class="actions">
-                                <a href="{{ route('admin.orders.show', $order) }}" class="nav-link">Lihat</a>
+                                <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-secondary btn-sm">Lihat</a>
                             </td>
                         </tr>
                     @empty
@@ -69,7 +76,8 @@
         </div>
 
         <div style="margin-top:16px;">
-            {{ $orders->links() }}
+            <x-menu-pagination :paginator="$orders" />
         </div>
+        </x-menu-shell>
     </div>
 </x-layout>

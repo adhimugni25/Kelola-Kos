@@ -1,39 +1,72 @@
-<x-layout :title="'Pilih layanan — ' . $kost->name">
-    <div class="page" style="max-width: 820px;">
-        <h1 class="page-title">Layanan pribadi</h1>
-        <p class="page-subtitle">{{ $kost->name }} · pilih bila perlu, boleh dilewati</p>
-
-        @include('resident.booking.steps', ['current' => 2])
+<x-layout :title="'Layanan tambahan ' . $kost->name">
+    <div class="page booking-page">
+        @include('resident.booking.header', ['current' => 2, 'room' => $room])
 
         @if ($errors->any())
-            <p class="status" style="border-color: var(--danger); color: var(--danger);">{{ $errors->first() }}</p>
+            <p class="status booking-alert" role="alert">{{ $errors->first() }}</p>
         @endif
 
-        <form method="POST" action="{{ route('resident.book.services.store', $kost) }}">
+        <form method="POST" action="{{ route('resident.book.services.store', $kost) }}" class="booking-form">
             @csrf
 
-            @forelse ($services as $service)
-                <label class="glass" style="display:block;padding:16px;margin-bottom:10px;cursor:pointer;">
-                    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;">
-                        <span>
-                            <input type="checkbox" name="services[]" value="{{ $service->id }}"
-                                @checked(in_array($service->id, old('services', $selected), false))>
-                            <span style="font-weight:600;margin-left:6px;">{{ $service->name }}</span>
-                        </span>
-                        <span class="mono" style="font-weight:600;">Rp{{ number_format($service->price_monthly, 0, ',', '.') }} / orang / bulan</span>
+            <section class="glass booking-panel" aria-labelledby="services-title">
+                <div class="booking-panel-heading">
+                    <div>
+                        <h2 class="booking-panel-title" id="services-title">Layanan tambahan opsional</h2>
+                        <p class="booking-panel-note">Pilih layanan yang ingin ditambahkan. Biaya layanan dihitung per bulan.</p>
                     </div>
-                    @if ($service->note)
-                        <p class="note" style="margin:8px 0 0;padding-left:22px;">{{ $service->note }}</p>
-                    @endif
-                </label>
-            @empty
-                <div class="glass" style="padding:20px;">
-                    <p class="note" style="margin:0;">Kos ini tidak menawarkan layanan pribadi.</p>
                 </div>
-            @endforelse
 
-            <button type="submit" class="btn btn-primary" style="margin-top:12px;">Lanjut atur durasi</button>
-            <a href="{{ route('resident.book.room', $kost) }}" class="btn btn-secondary" style="margin-top:12px;">Kembali</a>
+                <div class="booking-service-list">
+                    @forelse ($services as $service)
+                        <label class="booking-service-row">
+                            <input
+                                type="checkbox"
+                                name="services[]"
+                                value="{{ $service->id }}"
+                                @checked(in_array($service->id, old('services', $selected), false))
+                                data-service-price="{{ $service->price_monthly }}"
+                            >
+                            <span class="booking-service-copy">
+                                <strong>{{ $service->name }}</strong>
+                                @if ($service->note)
+                                    <span class="note">{{ $service->note }}</span>
+                                @endif
+                                <span class="booking-service-price">+Rp{{ number_format($service->price_monthly, 0, ',', '.') }} / bulan</span>
+                            </span>
+                        </label>
+                    @empty
+                        <div class="booking-empty">
+                            <strong>Belum ada layanan tambahan</strong>
+                            <p class="note">Kamu bisa lanjut tanpa memilih layanan.</p>
+                        </div>
+                    @endforelse
+                </div>
+            </section>
+
+            <section class="glass booking-cost-panel" aria-labelledby="estimate-title">
+                <h2 class="booking-cost-title" id="estimate-title">Estimasi rincian biaya</h2>
+                <div class="booking-cost-row">
+                    <span>Sewa kamar <span class="note">({{ $room->code }})</span></span>
+                    <span class="mono">Rp{{ number_format($room->price_monthly, 0, ',', '.') }} / bln</span>
+                </div>
+                <div class="booking-cost-row booking-cost-service-total" data-service-total-row>
+                    <span>Layanan tambahan</span>
+                    <span class="mono" data-service-total>Rp{{ number_format($selectedServices->sum('price_monthly'), 0, ',', '.') }} / bln</span>
+                </div>
+                <div class="booking-cost-row booking-cost-total">
+                    <span>Total per bulan</span>
+                    <span class="mono" data-monthly-total data-room-price="{{ $room->price_monthly }}" data-service-initial="{{ $selectedServices->sum('price_monthly') }}">
+                        Rp{{ number_format($monthlyTotal, 0, ',', '.') }}
+                    </span>
+                </div>
+                <p class="booking-cost-footnote">Total akhir mengikuti layanan yang dipilih dan durasi sewa.</p>
+            </section>
+
+            <div class="booking-actions booking-actions-between">
+                <a href="{{ route('resident.book.room', $kost) }}" class="btn btn-secondary">Kembali</a>
+                <button type="submit" class="btn btn-primary">Lanjut atur durasi</button>
+            </div>
         </form>
     </div>
 </x-layout>
