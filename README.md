@@ -1,4 +1,4 @@
-# Kelola Kos
+﻿# Kelola Kos
 
 Kelola Kos adalah aplikasi web untuk mengelola operasional kos dalam satu platform. Pengelola mengatur kos yang menjadi tanggung jawabnya, penghuni mengakses sewa dan tagihannya sendiri, sedangkan super admin mengelola akun pengelola.
 
@@ -113,18 +113,20 @@ Kontrol yang tampak pada aplikasi meliputi autentikasi dan middleware role, peme
 | HTTPS dan security headers | Periksa domain/sertifikat aktif dan header respons di deployment | Belum dicatat; isi setelah diuji |
 | Secret repository dan dependency | Periksa riwayat/status Git serta jalankan audit dependency yang sesuai | Belum dicatat; isi setelah diuji |
 
-Temuan dari AI atau scanner harus diverifikasi manual. Laporan perlu mencatat hasil aktual (lolos/gagal), tindakan perbaikan, dan bukti; jangan mengganti status “belum dicatat” dengan asumsi.
+Temuan dari AI atau scanner harus diverifikasi manual. Laporan perlu mencatat hasil aktual (lolos/gagal), tindakan perbaikan, dan bukti. Jangan mengganti status "belum dicatat" dengan asumsi.
 
 ## Penggunaan AI
 
 AI digunakan sebagai asisten untuk memahami dan mengubah kode, menelusuri masalah, memperbaiki tampilan, meninjau tes, serta menyusun dokumentasi. Pengguna tetap bertanggung jawab meninjau perubahan dan menjalankan verifikasi. Jangan memasukkan secret atau data pribadi ke prompt.
 
-| Alat AI | Bagian yang dibantu | Contoh prompt utama |
+| Tahap dan alat | Bagian yang dibantu | Contoh prompt utama |
 |---|---|---|
-| OpenCode (agen AI; model sesi penyusunan README: gpt-6-luna) | Menelusuri dan mengubah kode Laravel/Blade/CSS, membantu debugging dan tes, serta merapikan dokumentasi proyek | “Periksa dashboard pengelola dan penghuni pada breakpoint mobile. Pertahankan identitas visual yang ada, buat susunan lebih padat tanpa menumpuk semua kartu, tambahkan tes yang relevan, lalu verifikasi perubahan.” |
-| OpenCode (agen AI; model sesi penyusunan README: gpt-6-luna) | Menyusun README berdasarkan instruksi tugas dan fakta repository | “Baca instruksi tugas dan dokumentasi proyek, lalu susun README berbahasa Indonesia yang mencakup fitur, teknologi, instalasi lokal, environment tanpa nilai rahasia, URL, penggunaan AI, dan status self-testing tanpa mengarang hasil.” |
+| Perancangan dokumen dan pembangunan awal. OpenCode dengan DeepSeek 4.1 Free | Menyusun dokumen perencanaan dan membantu membangun dasar website | "Rancang aplikasi manajemen kos berbasis web. Susun kebutuhan, peran pengguna, fitur utama, dan struktur awal yang sesuai dengan Laravel." |
+| Tampilan dan fitur kompleks. OpenCode dengan GPT 6.1 Sol | Membuat antarmuka dan fitur yang membutuhkan implementasi lebih kompleks | "Bangun tampilan dan fitur untuk aplikasi Kelola Kos mengikuti kebutuhan produk dan pola kode yang sudah ada. Pastikan alur pengelola dan penghuni mudah digunakan." |
+| Debugging dan pengembangan lanjutan. OpenCode dengan DeepSeek 4.1 Free, GPT 6 Luna, serta OpenRouter | Mencari penyebab masalah, memperbaiki bug, dan meningkatkan fitur maupun tampilan yang sudah ada | "Periksa dashboard pengelola dan penghuni pada tampilan mobile. Pertahankan identitas visual yang ada, buat susunannya lebih padat dan nyaman dilihat, tambahkan tes yang relevan, lalu verifikasi perubahan." |
+| Penyusunan README pada sesi ini. OpenCode dengan GPT 6 Luna | Menyesuaikan README dengan instruksi tugas dan informasi proyek | "Baca instruksi tugas dan dokumentasi proyek, lalu susun README berbahasa Indonesia yang mencakup fitur, teknologi, instalasi lokal, environment tanpa nilai rahasia, URL, penggunaan AI, dan status self-testing tanpa mengarang hasil." |
 
-Model yang tercantum adalah model pada sesi penyusunan README ini; untuk pekerjaan dari sesi lain, cocokkan nama/model dengan riwayat sesi masing-masing sebelum mencantumkannya di laporan. Tinjau kode yang dihasilkan, terutama autentikasi, kontrol akses, query database, dan keamanan; verifikasi dengan tes otomatis atau pengujian manual. Contoh prompt di atas merupakan ringkasan prompt utama dan boleh disesuaikan dengan permintaan yang benar-benar digunakan.
+Contoh prompt di atas diringkas dari permintaan yang tercatat di percakapan dan keterangan pemilik proyek; redaksinya tidak selalu sama persis dengan prompt awal. OpenRouter dicantumkan sebagai layanan yang digunakan untuk mengakses model, bukan sebagai nama model. Jika laporan meminta nama model spesifik yang dipakai melalui OpenRouter, tambahkan nama tersebut berdasarkan riwayat sesi. Tinjau hasil AI, terutama kode autentikasi, kontrol akses, query database, dan keamanan. Verifikasi dengan tes otomatis atau pengujian manual sebelum melaporkan hasil.
 
 ## Dokumen laporan tugas
 
