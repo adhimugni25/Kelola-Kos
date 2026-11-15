@@ -5,11 +5,26 @@ namespace Tests\Feature;
 use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class AuthTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_login_and_register_pages_label_password_fields_as_password(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('>Password</label>', false)
+            ->assertDontSee('>Sandi</label>', false);
+
+        $this->get('/register')
+            ->assertOk()
+            ->assertSee('>Password</label>', false)
+            ->assertSee('Ulangi password')
+            ->assertDontSee('Sandi', false);
+    }
 
     public function test_registration_creates_resident_and_ignores_sent_role(): void
     {
@@ -42,7 +57,7 @@ class AuthTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'budi@example.test']);
     }
 
-    public function test_login_redirects_super_admin_to_manager_accounts(): void
+    public function test_login_redirects_super_admin_to_admin_dashboard(): void
     {
         User::factory()->create([
             'email' => 'owner@example.test',
@@ -53,7 +68,7 @@ class AuthTest extends TestCase
         $this->post('/login', [
             'email' => 'owner@example.test',
             'password' => 'RahasiaKuat123',
-        ])->assertRedirect('/admin/managers');
+        ])->assertRedirect('/admin');
     }
 
     public function test_login_redirects_manager_and_resident_to_their_home(): void
@@ -112,7 +127,7 @@ class AuthTest extends TestCase
         ])->assertRedirect('/resident');
 
         $this->assertTrue(
-            \Illuminate\Support\Facades\Hash::check('RahasiaBaru456', $user->fresh()->password),
+            Hash::check('RahasiaBaru456', $user->fresh()->password),
         );
     }
 

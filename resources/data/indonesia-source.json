@@ -1,0 +1,11 @@
+{
+    "dataset": "Natural Earth Admin 0 Countries, 1:10m",
+    "source": "https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_10m_admin_0_countries.geojson",
+    "downloaded": "2026-11-12",
+    "license": "Public domain",
+    "license_url": "https://www.naturalearthdata.com/about/terms-of-use/",
+    "extraction": "Select feature properties.ADM0_A3 == IDN and retain geometry without simplification or coordinate edits.",
+    "polygons": 264,
+    "projection": "Equirectangular, 20 units per degree, longitude origin 94.5, north latitude 6.5, margin 30, viewBox 0 0 1000 420",
+    "limitations": "Generalized cartography, not survey geometry or a legal statement of borders."
+}

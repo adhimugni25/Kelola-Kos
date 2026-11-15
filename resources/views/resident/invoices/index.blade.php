@@ -1,13 +1,12 @@
 <x-layout title="Tagihan — Kelola Kos">
     <div class="page">
-        <h1 class="page-title">Tagihan</h1>
-        <p class="page-subtitle">Hanya tagihan milik akun ini. Buka satu tagihan untuk melihat baris dan statusnya.</p>
+        <x-menu-shell title="Tagihan" subtitle="Hanya tagihan milik akun ini. Buka satu tagihan untuk melihat baris dan statusnya.">
 
         @if (session('status'))
             <p class="status">{{ session('status') }}</p>
         @endif
 
-        <div class="glass" style="padding: 8px 0; overflow-x:auto;">
+        <div class="glass table-wrap" style="padding: 8px 0;">
             <table class="table">
                 <thead>
                     <tr>
@@ -43,5 +42,6 @@
                 </tbody>
             </table>
         </div>
+        </x-menu-shell>
     </div>
 </x-layout>

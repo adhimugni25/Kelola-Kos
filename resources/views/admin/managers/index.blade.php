@@ -1,20 +1,17 @@
 <x-layout title="Akun Pengelola — Kelola Kos">
     <div class="page">
-        <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;">
-            <div>
-                <h1 class="page-title">Akun pengelola</h1>
-                <p class="page-subtitle">Hanya akun pengelola yang dibuat di sini. Data kamar, penghuni, dan tagihan tidak ditampilkan.</p>
-            </div>
-            <a href="{{ route('admin.managers.create') }}" class="btn btn-primary">Buat akun pengelola</a>
-        </div>
+        <x-menu-shell title="Akun pengelola" subtitle="Hanya akun pengelola yang dibuat di sini. Data kamar, penghuni, dan tagihan tidak ditampilkan.">
+            <x-slot:actions>
+                <a href="{{ route('admin.managers.create') }}" class="btn btn-primary">Buat akun pengelola</a>
+            </x-slot:actions>
 
-        @include('admin.partials.nav')
+        <x-menu-toolbar placeholder="Cari nama, email, atau kos pengelola" :search="$search" :reset-url="route('admin.managers.index')" />
 
         @if (session('status'))
             <p class="status">{{ session('status') }}</p>
         @endif
 
-        <div class="glass" style="padding: 8px 0; overflow-x:auto;">
+        <div class="glass table-wrap" style="padding: 8px 0;">
             <table class="table">
                 <thead>
                     <tr>
@@ -33,7 +30,7 @@
                                 {{ $manager->kosts->pluck('name')->join(', ') ?: 'Belum dihubungkan' }}
                             </td>
                             <td class="actions">
-                                <a href="{{ route('admin.managers.edit', $manager) }}" class="nav-link">Ubah</a>
+                                <a href="{{ route('admin.managers.edit', $manager) }}" class="btn btn-secondary btn-sm">Ubah</a>
                             </td>
                         </tr>
                     @empty
@@ -44,5 +41,7 @@
                 </tbody>
             </table>
         </div>
+        <x-menu-pagination :paginator="$managers" />
+        </x-menu-shell>
     </div>
 </x-layout>

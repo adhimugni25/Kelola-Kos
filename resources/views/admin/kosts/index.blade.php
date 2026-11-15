@@ -4,12 +4,25 @@
 
 <x-layout title="Kos & langganan — Kelola Kos">
     <div class="page">
-        <h1 class="page-title">Kos dan langganan</h1>
-        <p class="page-subtitle">Masa aktif dihitung per kos. Langganan yang berakhir tidak mengunci akses pengelola.</p>
+        <x-menu-shell title="Kos dan langganan" subtitle="Masa aktif dihitung per kos. Langganan yang berakhir tidak mengunci akses pengelola.">
+            <x-slot:actions>
+                <a href="{{ route('admin.managers.index') }}" class="btn btn-secondary">Kelola akun pengelola</a>
+            </x-slot:actions>
 
-        @include('admin.partials.nav')
+        <x-menu-toolbar placeholder="Cari nama kos, alamat, atau pengelola" :search="$search" :reset-url="route('admin.kosts.index')">
+            <x-slot:filters>
+                <label class="menu-filter">
+                    <span>Status langganan</span>
+                    <select name="subscription_status">
+                        <option value="">Semua status</option>
+                        <option value="active" @selected($subscriptionStatus === 'active')>Aktif</option>
+                        <option value="expired" @selected($subscriptionStatus === 'expired')>Tidak aktif</option>
+                    </select>
+                </label>
+            </x-slot:filters>
+        </x-menu-toolbar>
 
-        <div class="glass" style="padding: 8px 0; overflow-x:auto;">
+        <div class="glass table-wrap" style="padding: 8px 0;">
             <table class="table">
                 <thead>
                     <tr>
@@ -53,7 +66,7 @@
                             </td>
                             <td>
                                 <a href="mailto:{{ $owner['email'] }}?subject={{ rawurlencode('Perpanjangan langganan '.$kost->name) }}"
-                                    class="nav-link">Hubungi</a>
+                                    class="btn btn-secondary btn-sm">Hubungi</a>
                             </td>
                         </tr>
                     @empty
@@ -64,5 +77,7 @@
                 </tbody>
             </table>
         </div>
+        <x-menu-pagination :paginator="$kosts" />
+        </x-menu-shell>
     </div>
 </x-layout>

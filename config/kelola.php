@@ -81,6 +81,37 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Katalog metode pembayaran
+    |--------------------------------------------------------------------------
+    |
+    | Penyedia tetap yang bisa diaktifkan pengelola per kos. Pengelola hanya
+    | mengisi rekening dan menyalakan switch, bukan membuat kanal baru.
+    | Logo berasal dari Wikimedia Commons dan situs resmi penyedia.
+    |
+    */
+
+    'payment_catalog' => [
+        'bank_transfer' => [
+            ['code' => 'bca', 'label' => 'BCA', 'provider' => 'BCA', 'logo' => 'images/payment/bca.svg'],
+            ['code' => 'bri', 'label' => 'BRI', 'provider' => 'BRI', 'logo' => 'images/payment/bri.svg'],
+            ['code' => 'bjb', 'label' => 'BJB', 'provider' => 'BJB', 'logo' => 'images/payment/bjb.svg'],
+            ['code' => 'mandiri', 'label' => 'Mandiri', 'provider' => 'Mandiri', 'logo' => 'images/payment/mandiri.svg'],
+            ['code' => 'bni', 'label' => 'BNI', 'provider' => 'BNI', 'logo' => 'images/payment/bni.svg'],
+        ],
+        'ewallet' => [
+            ['code' => 'dana', 'label' => 'DANA', 'provider' => 'DANA', 'logo' => 'images/payment/dana.svg'],
+            ['code' => 'ovo', 'label' => 'OVO', 'provider' => 'OVO', 'logo' => 'images/payment/ovo.svg'],
+            ['code' => 'gopay', 'label' => 'GoPay', 'provider' => 'GoPay', 'logo' => 'images/payment/gopay.svg'],
+            ['code' => 'shopeepay', 'label' => 'ShopeePay', 'provider' => 'ShopeePay', 'logo' => 'images/payment/shopeepay.svg'],
+            ['code' => 'linkaja', 'label' => 'LinkAja', 'provider' => 'LinkAja', 'logo' => 'images/payment/linkaja.svg'],
+        ],
+        'qris' => [
+            ['code' => 'qris', 'label' => 'QRIS', 'provider' => 'QRIS', 'logo' => 'images/payment/qris.svg'],
+        ],
+    ],
+
     'activation_expire_days' => (int) env('ACTIVATION_EXPIRE_DAYS', 7),
 
 ];

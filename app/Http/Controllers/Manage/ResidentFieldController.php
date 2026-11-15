@@ -12,11 +12,19 @@ use Illuminate\View\View;
 
 class ResidentFieldController extends Controller
 {
-    public function index(Kost $kost): View
+    public function index(Request $request, Kost $kost): View
     {
+        $search = trim((string) $request->query('search', ''));
+
         return view('manage.fields.index', [
             'kost' => $kost,
-            'fields' => $kost->fieldDefinitions()->orderBy('label')->get(),
+            'search' => $search,
+            'fields' => $kost->fieldDefinitions()
+                ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search): void {
+                    $query->where('key', 'like', "%{$search}%")
+                        ->orWhere('label', 'like', "%{$search}%");
+                }))
+                ->orderBy('label')->paginate(20)->withQueryString(),
         ]);
     }
 

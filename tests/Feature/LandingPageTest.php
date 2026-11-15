@@ -30,6 +30,40 @@ class LandingPageTest extends TestCase
             ->assertSeeInOrder(['data-plan-featured', 'Paling hemat'], false);
     }
 
+    public function test_plans_are_selectable_with_a_single_default_selection(): void
+    {
+        $response = $this->get('/');
+
+        $response
+            ->assertOk()
+            ->assertSee('data-plan-options', false)
+            ->assertSee('role="radiogroup"', false)
+            ->assertSee('aria-label="Pilih paket langganan"', false)
+            ->assertSeeInOrder(['data-plan-months="3"', 'data-plan-option', 'role="radio"', 'aria-checked="true"', 'tabindex="0"'], false)
+            ->assertSeeInOrder(['data-plan-months="6"', 'data-plan-option', 'role="radio"', 'aria-checked="false"', 'tabindex="-1"'], false)
+            ->assertSeeInOrder(['data-plan-months="12"', 'data-plan-option', 'role="radio"', 'aria-checked="false"', 'tabindex="-1"'], false)
+            ->assertSee('Paket dipilih', false)
+            ->assertSee('Lanjutkan dengan paket 3 bulan', false)
+            ->assertSee('Pesan 6 bulan', false)
+            ->assertSee('Pesan 12 bulan', false)
+            ->assertSee('href="'.url('/pesan/3').'"', false)
+            ->assertSee('href="'.url('/pesan/6').'"', false)
+            ->assertSee('href="'.url('/pesan/12').'"', false);
+
+        preg_match_all('/<button[^>]*data-plan-option[^>]*role="radio"[^>]*>(.*?)<\/button>/s', $response->getContent(), $radioMatches);
+
+        $this->assertCount(3, $radioMatches[0]);
+
+        foreach ($radioMatches[1] as $radioContent) {
+            $this->assertDoesNotMatchRegularExpression('/<a\b/', $radioContent);
+        }
+
+        preg_match('/<article(?=[^>]*data-plan-months="12")(?=[^>]*data-plan-featured="true")[^>]*>(.*?)<\/article>/s', $response->getContent(), $featuredMatch);
+
+        $this->assertSame(1, preg_match('/data-plan-recommendation/', $featuredMatch[1] ?? ''));
+        $this->assertSame(1, preg_match('/aria-checked="false"/', $featuredMatch[1] ?? ''));
+    }
+
     public function test_landing_hero_preview_is_marked_decorative(): void
     {
         $this->get('/')
@@ -50,51 +84,78 @@ class LandingPageTest extends TestCase
             ->assertSee('id="kontak"', false);
     }
 
-    public function test_plans_show_monthly_price_savings_and_included_items(): void
+    public function test_landing_sections_use_reduced_motion_aware_scroll_reveal(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('data-pricing-mode="total"', false)
-            ->assertSee('data-pricing-mode="monthly"', false)
-            ->assertSee('data-plan-amount', false)
-            ->assertSee('data-plan-sub', false)
+            ->assertSee('data-scroll-reveal', false)
+            ->assertSee('data-scroll-reveal', false);
+    }
+
+    public function test_scroll_reveal_uses_more_noticeable_transition_values(): void
+    {
+        $css = file_get_contents(resource_path('css/app.css'));
+
+        $this->assertStringContainsString('opacity: 0.45;', $css);
+        $this->assertStringContainsString('translateY(32px) scale(0.98)', $css);
+        $this->assertStringContainsString('opacity 700ms ease', $css);
+        $this->assertStringContainsString('translateY(0) scale(1)', $css);
+    }
+
+    public function test_section_typography_is_consistent_outside_the_hero(): void
+    {
+        $response = $this->get('/')->assertOk();
+        $html = $response->getContent();
+
+        preg_match('/<section class="relative"[^>]*>(.*?)<\/section>/s', $html, $heroMatch);
+        $this->assertNotEmpty($heroMatch[1] ?? null);
+        $this->assertStringNotContainsString('text-2xl font-semibold tracking-tight sm:text-3xl', $heroMatch[1]);
+
+        $response
+            ->assertSee('text-3xl font-semibold tracking-tight sm:text-4xl', false)
+            ->assertSee('max-w-[40rem] text-base leading-relaxed text-[var(--text-muted)]', false);
+    }
+
+    public function test_plans_show_total_price_monthly_equivalent_savings_and_included_items(): void
+    {
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('data-pricing-mode', false)
+            ->assertDontSee('data-plan-period', false)
+            ->assertSee('data-plan-price', false)
+            ->assertSee('≈ Rp150.000/bulan', false)
             ->assertSee('Rp150.000', false)
             ->assertSee('Rp133.000', false)
             ->assertSee('Rp117.000', false)
             ->assertSee('Hemat Rp100.000')
             ->assertSee('Hemat Rp400.000')
             ->assertSee('Semua paket termasuk')
-            ->assertSee('Total');
+            ->assertSee('Paket langganan');
     }
 
-    public function test_feature_section_is_a_bento_of_five_live_demos(): void
+    public function test_plan_cta_remains_clickable_above_the_card_selection_overlay(): void
     {
-        $response = $this->get('/');
-        $html = $response->getContent();
+        $css = file_get_contents(resource_path('css/app.css'));
 
-        $response->assertOk()
-            ->assertSee('Enam pekerjaan, satu layar')
-            ->assertSee('data-chart', false)
-            ->assertSee('data-chart-range="6"', false)
-            ->assertSee('data-chart-range="12"', false)
-            ->assertSee('data-chart-detail', false)
-            ->assertSee('data-room-chip', false)
-            ->assertSee('data-room-detail', false)
-            ->assertSee('data-bill-add', false)
-            ->assertSee('data-receipt-verify', false)
-            ->assertSee('data-import-run', false)
-            ->assertSee('Contoh data');
+        $this->assertStringContainsString('.plan-card > :not(.plan-select):not(.plan-cta)', $css);
+    }
 
-        $this->assertSame(5, substr_count($html, 'data-bento-tile'));
-        $this->assertSame(12, substr_count($html, 'data-chart-bar'));
-        $this->assertSame(6, substr_count($html, 'data-chart-older'));
+    public function test_feature_section_shows_partner_map_and_honest_empty_state(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('Lokasi mitra kos')
+            ->assertSee('data-partner-map', false)
+            ->assertSee('Belum ada lokasi mitra yang ditampilkan.')
+            ->assertDontSee('data-bento-tile', false)
+            ->assertDontSee('data-chart-range', false)
+            ->assertDontSee('data-room-chip', false);
     }
 
     public function test_homepage_shows_owner_contact_services_plans_faq_and_footer(): void
     {
         $this->get('/')
             ->assertOk()
-            ->assertSee('Enam pekerjaan, satu layar')
+            ->assertSee('Lokasi mitra kos')
             ->assertSee('3 bulan')
             ->assertSee('6 bulan')
             ->assertSee('12 bulan')

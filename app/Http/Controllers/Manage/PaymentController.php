@@ -21,21 +21,24 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PaymentController extends Controller
 {
-    public function index(Kost $kost): View
+    public function index(Request $request, Kost $kost): View
     {
+        $search = trim((string) $request->query('search', ''));
+        $status = (string) $request->query('status', '');
+        $payments = $kost->payments()
+            ->with(['invoice.items', 'resident', 'paymentChannel'])
+            ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search): void {
+                $query->whereHas('resident', fn ($resident) => $resident->where('full_name', 'like', "%{$search}%"))
+                    ->orWhereHas('invoice', fn ($invoice) => $invoice->where('period', 'like', "%{$search}%"));
+            }))
+            ->when($status !== '', fn ($query) => $query->where('status', $status));
+
         return view('manage.payments.index', [
             'kost' => $kost,
-            'pending' => $kost->payments()
-                ->where('status', PaymentStatus::Submitted->value)
-                ->with(['invoice.items', 'resident', 'paymentChannel'])
-                ->orderBy('created_at')
-                ->get(),
-            'reviewed' => $kost->payments()
-                ->where('status', '!=', PaymentStatus::Submitted->value)
-                ->with(['invoice.items', 'resident', 'paymentChannel'])
-                ->orderByDesc('reviewed_at')
-                ->limit(20)
-                ->get(),
+            'search' => $search,
+            'status' => $status,
+            'pending' => (clone $payments)->where('status', PaymentStatus::Submitted->value)->orderBy('created_at')->paginate(20, ['*'], 'pending_page')->withQueryString(),
+            'reviewed' => (clone $payments)->where('status', '!=', PaymentStatus::Submitted->value)->orderByDesc('reviewed_at')->paginate(20, ['*'], 'reviewed_page')->withQueryString(),
         ]);
     }
 

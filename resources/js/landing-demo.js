@@ -1,166 +1,104 @@
-function initPricing() {
-    const buttons = document.querySelectorAll('[data-pricing-mode]');
-    const amounts = document.querySelectorAll('[data-plan-amount]');
-    const subs = document.querySelectorAll('[data-plan-sub]');
-    const periods = document.querySelectorAll('[data-plan-period]');
+function initScrollReveal() {
+    const sections = document.querySelectorAll('[data-scroll-reveal]');
 
-    if (!buttons.length) {
+    if (!sections.length) {
         return;
     }
 
-    const apply = (mode) => {
-        buttons.forEach((button) => {
-            button.setAttribute('aria-pressed', String(button.dataset.pricingMode === mode));
-        });
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-        amounts.forEach((el) => {
-            el.textContent = el.dataset[mode];
-        });
+    if (motionPreference.matches || !('IntersectionObserver' in window)) {
+        sections.forEach((section) => section.classList.add('is-visible'));
+        return;
+    }
 
-        subs.forEach((el) => {
-            el.textContent = el.dataset[mode];
+    const observer = new IntersectionObserver((entries, activeObserver) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                activeObserver.unobserve(entry.target);
+            }
         });
+    }, { threshold: 0.12, rootMargin: '0px 0px -32px 0px' });
 
-        periods.forEach((el) => {
-            el.hidden = mode !== 'monthly';
-        });
-    };
-
-    buttons.forEach((button) => {
-        button.addEventListener('click', () => apply(button.dataset.pricingMode));
-    });
+    sections.forEach((section) => observer.observe(section));
 }
 
-function initChart() {
-    const bars = document.querySelectorAll('[data-chart-bar]');
-    const older = document.querySelectorAll('[data-chart-older]');
-    const ranges = document.querySelectorAll('[data-chart-range]');
-    const detail = document.querySelector('[data-chart-detail]');
+function initPlanSelect() {
+    const group = document.querySelector('[data-plan-options]');
 
-    if (!bars.length) {
+    if (!group) {
         return;
     }
 
-    const showDetail = (bar) => {
-        if (!detail) {
-            return;
-        }
+    const cards = Array.from(group.querySelectorAll('[data-plan-card]'));
+    const options = cards.map((card) => card.querySelector('[data-plan-option]')).filter(Boolean);
 
-        detail.textContent = `${bar.dataset.month} · lunas ${bar.dataset.paid} · belum ${bar.dataset.unpaid}`;
-    };
-
-    bars.forEach((bar) => {
-        bar.addEventListener('click', () => showDetail(bar));
-        bar.addEventListener('focus', () => showDetail(bar));
-    });
-
-    ranges.forEach((button) => {
-        button.addEventListener('click', () => {
-            const range = Number(button.dataset.chartRange);
-
-            older.forEach((bar) => {
-                bar.hidden = range === 6;
-            });
-
-            ranges.forEach((el) => {
-                el.setAttribute('aria-pressed', String(el === button));
-            });
-        });
-    });
-}
-
-function initRooms() {
-    const chips = document.querySelectorAll('[data-room-chip]');
-    const detail = document.querySelector('[data-room-detail]');
-
-    if (!chips.length) {
+    if (!cards.length || options.length !== cards.length) {
         return;
     }
 
-    const select = (chip) => {
-        chips.forEach((el) => {
-            el.setAttribute('aria-pressed', String(el === chip));
+    const select = (option, focus = false) => {
+        const selectedCard = option.closest('[data-plan-card]');
+
+        cards.forEach((card) => {
+            const selected = card === selectedCard;
+            const item = card.querySelector('[data-plan-option]');
+            const label = card.querySelector('[data-plan-label]')?.textContent.trim() ?? '';
+            const status = card.querySelector('[data-plan-selection-status]');
+            const cta = card.querySelector('[data-plan-cta]');
+            item.setAttribute('aria-checked', String(selected));
+            item.tabIndex = selected ? 0 : -1;
+            card.classList.toggle('is-selected', selected);
+            status?.toggleAttribute('hidden', !selected);
+            if (cta) {
+                cta.textContent = selected ? `Lanjutkan dengan paket ${label}` : `Pesan ${label}`;
+            }
         });
 
-        if (detail) {
-            detail.textContent = `${chip.dataset.room} · ${chip.dataset.name} · ${chip.dataset.status}`;
+        if (focus) {
+            option.focus();
         }
     };
 
-    chips.forEach((chip) => {
-        chip.addEventListener('click', () => select(chip));
-        chip.addEventListener('focus', () => select(chip));
+    cards.forEach((card) => {
+        card.addEventListener('click', (event) => {
+            if (!event.target.closest('[data-plan-cta]')) {
+                select(card.querySelector('[data-plan-option]'));
+            }
+        });
     });
+
+    options.forEach((option, index) => {
+        option.addEventListener('click', () => select(option));
+
+        option.addEventListener('keydown', (event) => {
+            let target = null;
+
+            if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+                target = options[(index + 1) % options.length];
+            } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+                target = options[(index - 1 + options.length) % options.length];
+            } else if (event.key === 'Home') {
+                target = options[0];
+            } else if (event.key === 'End') {
+                target = options[options.length - 1];
+            } else if (event.key === ' ') {
+                event.preventDefault();
+                select(option, true);
+                return;
+            }
+
+            if (target) {
+                event.preventDefault();
+                select(target, true);
+            }
+        });
+    });
+
+    const initialCard = cards.find((card) => card.classList.contains('is-selected')) ?? cards[0];
+    select(initialCard.querySelector('[data-plan-option]'));
 }
 
-function initBill() {
-    const button = document.querySelector('[data-bill-add]');
-    const row = document.querySelector('[data-bill-new]');
-
-    if (!button || !row) {
-        return;
-    }
-
-    button.addEventListener('click', () => {
-        row.hidden = false;
-        button.disabled = true;
-        button.textContent = 'Sudah dibuat';
-    });
-}
-
-function initReceipt() {
-    const verify = document.querySelector('[data-receipt-verify]');
-    const reset = document.querySelector('[data-receipt-reset]');
-    const stamp = document.querySelector('[data-receipt-stamp]');
-
-    if (!verify || !reset || !stamp) {
-        return;
-    }
-
-    verify.addEventListener('click', () => {
-        stamp.hidden = false;
-        verify.hidden = true;
-        reset.hidden = false;
-    });
-
-    reset.addEventListener('click', () => {
-        stamp.hidden = true;
-        verify.hidden = false;
-        reset.hidden = true;
-    });
-}
-
-function initImport() {
-    const button = document.querySelector('[data-import-run]');
-    const progress = document.querySelector('[data-import-progress]');
-    const result = document.querySelector('[data-import-result]');
-
-    if (!button || !progress || !result) {
-        return;
-    }
-
-    const finish = () => {
-        result.hidden = false;
-        button.textContent = 'Selesai';
-    };
-
-    button.addEventListener('click', () => {
-        button.disabled = true;
-        progress.style.width = '100%';
-
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            finish();
-
-            return;
-        }
-
-        window.setTimeout(finish, 900);
-    });
-}
-
-initPricing();
-initChart();
-initRooms();
-initBill();
-initReceipt();
-initImport();
+initScrollReveal();
+initPlanSelect();

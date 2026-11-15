@@ -19,11 +19,22 @@ use Throwable;
 
 class ImportController extends Controller
 {
-    public function index(Kost $kost): View
+    public function index(Request $request, Kost $kost): View
     {
+        $search = trim((string) $request->query('search', ''));
+        $status = (string) $request->query('status', '');
+
         return view('manage.imports.index', [
             'kost' => $kost,
-            'imports' => $kost->imports()->with('user')->latest()->limit(20)->get(),
+            'search' => $search,
+            'status' => $status,
+            'imports' => $kost->imports()->with('user')
+                ->when($search !== '', fn ($query) => $query->where(function ($query) use ($search): void {
+                    $query->where('original_name', 'like', "%{$search}%")
+                        ->orWhere('kind', 'like', "%{$search}%");
+                }))
+                ->when($status !== '', fn ($query) => $query->where('status', $status))
+                ->latest()->paginate(20)->withQueryString(),
             'kinds' => ImportKind::cases(),
         ]);
     }

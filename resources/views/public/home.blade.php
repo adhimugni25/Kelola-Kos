@@ -46,7 +46,7 @@
     <div class="overflow-hidden">
 
         {{-- Hero --}}
-        <section class="relative">
+        <section class="relative" data-scroll-reveal>
             <div class="landing-glow pointer-events-none absolute -top-40 right-0 -z-10 h-[30rem] w-[30rem] rounded-full blur-3xl" aria-hidden="true"></div>
             <div class="landing-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[34rem]" aria-hidden="true"></div>
 
@@ -159,7 +159,7 @@
         </section>
 
         {{-- Fakta produk --}}
-        <section class="border-y border-[var(--line)] bg-[var(--panel)]">
+        <section class="border-y border-[var(--line)] bg-[var(--panel)]" data-scroll-reveal>
             <div class="mx-auto grid w-full max-w-6xl grid-cols-2 gap-px overflow-hidden px-5 py-6 sm:px-6 lg:grid-cols-4 lg:px-8">
                 @foreach ($facts as $fact)
                     <div class="flex min-w-0 items-center gap-3 px-2 py-2">
@@ -173,11 +173,11 @@
         </section>
 
         {{-- Kos tersedia --}}
-        <section id="kos" class="mx-auto w-full max-w-6xl scroll-mt-24 px-5 pt-16 sm:px-6 sm:pt-20 lg:px-8">
+        <section id="kos" data-scroll-reveal class="mx-auto w-full max-w-6xl scroll-mt-24 px-5 pt-16 sm:px-6 sm:pt-20 lg:px-8">
             <div class="max-w-2xl">
                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-11)]">Kos terbuka</p>
-                <h2 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Kos yang membuka pintu</h2>
-                <p class="mt-3 text-[15px] leading-relaxed text-[var(--text-muted)]">
+                <h2 class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Kos yang membuka pintu</h2>
+                <p class="mt-4 max-w-[40rem] text-base leading-relaxed text-[var(--text-muted)]">
                     Lihat jenis kos, rentang harga, dan kamar yang masih kosong. Hanya kos yang membuka diri yang muncul di sini.
                 </p>
             </div>
@@ -240,196 +240,58 @@
             </div>
         </section>
 
-        {{-- Fitur --}}
-        <section id="fitur" class="mx-auto w-full max-w-6xl scroll-mt-24 px-5 pt-16 sm:px-6 sm:pt-24 lg:px-8">
-            <div class="max-w-2xl">
-                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-11)]">Yang bisa dilakukan</p>
-                <h2 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Enam pekerjaan, satu layar</h2>
-                <p class="mt-3 text-[15px] leading-relaxed text-[var(--text-muted)]">Coba contohnya langsung. Semua data di bawah hanya contoh.</p>
-            </div>
-
-            <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
-                {{-- Laporan --}}
-                <article data-bento-tile="laporan" class="relative flex flex-col rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 sm:col-span-2 lg:col-span-4 lg:row-span-2">
-                    <div class="flex items-start justify-between gap-3">
-                        <div>
-                            <h3 class="text-base font-semibold">Laporan</h3>
-                            <p class="mt-0.5 text-xs text-[var(--text-faint)]">Contoh data</p>
-                        </div>
-                        <div class="inline-flex rounded-lg border border-[var(--line)] bg-[var(--bg)] p-0.5" role="group" aria-label="Rentang laporan">
-                            <button type="button" data-chart-range="6" aria-pressed="true" class="min-h-11 rounded-md px-3 text-xs font-semibold">6 bulan</button>
-                            <button type="button" data-chart-range="12" aria-pressed="false" class="min-h-11 rounded-md px-3 text-xs font-semibold">12 bulan</button>
-                        </div>
-                    </div>
-
-                    <div class="relative mt-6 flex min-h-56 flex-1 flex-col">
-                        <div class="pointer-events-none absolute inset-x-0 bottom-4 top-0" aria-hidden="true">
-                            <span class="absolute left-0 right-7 top-0 border-t border-dashed border-[var(--line)]"></span>
-                            <span class="absolute left-0 right-7 top-1/3 border-t border-dashed border-[var(--line)]"></span>
-                            <span class="absolute left-0 right-7 top-2/3 border-t border-dashed border-[var(--line)]"></span>
-                            <span class="absolute inset-x-0 bottom-0 border-t border-[var(--line)]"></span>
-                            <span class="absolute right-0 top-0 -translate-y-1/2 text-[9px] leading-none text-[var(--text-faint)]">15 jt</span>
-                            <span class="absolute right-0 top-1/3 -translate-y-1/2 text-[9px] leading-none text-[var(--text-faint)]">10 jt</span>
-                            <span class="absolute right-0 top-2/3 -translate-y-1/2 text-[9px] leading-none text-[var(--text-faint)]">5 jt</span>
-                            <span class="absolute bottom-0 right-0 -translate-y-1/2 text-[9px] leading-none text-[var(--text-faint)]">0</span>
-                        </div>
-
-                        <div data-chart class="relative flex h-full items-end gap-1.5 pr-7" role="group" aria-label="Contoh grafik tagihan lunas dan belum">
-                            @foreach ($chartMonths as $month)
-                                <button type="button"
-                                    data-chart-bar
-                                    @if ($loop->index < 6) data-chart-older hidden @endif
-                                    data-month="{{ $month['name'] }}"
-                                    data-paid="Rp{{ number_format($month['paid'], 1, ',', '.') }} jt"
-                                    data-unpaid="Rp{{ number_format($month['unpaid'], 1, ',', '.') }} jt"
-                                    aria-label="{{ $month['name'] }}: lunas Rp{{ number_format($month['paid'], 1, ',', '.') }} juta, belum Rp{{ number_format($month['unpaid'], 1, ',', '.') }} juta"
-                                    class="flex h-full flex-1 cursor-pointer flex-col rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-9)]">
-                                    <span class="mx-auto flex w-full max-w-10 flex-1 flex-col justify-end gap-px">
-                                        <span class="w-full rounded-t bg-[var(--accent-9)]" style="height: {{ $month['paid'] / 15 * 100 }}%"></span>
-                                        <span class="w-full rounded-b bg-[var(--accent-3)]" style="height: {{ $month['unpaid'] / 15 * 100 }}%"></span>
-                                    </span>
-                                    <span class="mt-1 text-center text-[10px] text-[var(--text-faint)]">{{ $month['short'] }}</span>
-                                </button>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    <p data-chart-detail class="mt-4 text-sm font-medium" aria-live="polite">November · lunas Rp12,4 jt · belum Rp1,8 jt</p>
-                    <p class="mt-1 text-xs text-[var(--text-faint)]">
-                        <span class="inline-block h-2 w-2 rounded-sm bg-[var(--accent-9)]"></span> Lunas
-                        <span class="ml-2 inline-block h-2 w-2 rounded-sm bg-[var(--accent-3)]"></span> Belum
-                    </p>
-                </article>
-
-                {{-- Kamar --}}
-                <article data-bento-tile="kamar" class="relative flex flex-col rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 lg:col-span-2">
-                    <h3 class="text-base font-semibold">Kamar</h3>
-                    <p class="mt-0.5 text-xs text-[var(--text-faint)]">Contoh data</p>
-
-                    <div class="mt-4 grid grid-cols-4 gap-1.5" role="group" aria-label="Contoh status kamar">
-                        @foreach ($sampleRooms as $room)
-                            @php
-                                $statusClass = match ($room['status']) {
-                                    'Lunas' => 'border-transparent bg-[var(--accent-9)] text-[var(--accent-contrast)]',
-                                    'Menunggu' => 'bg-[var(--panel-hover)] text-[var(--text-muted)]',
-                                    default => 'border-dashed text-[var(--text-faint)]',
-                                };
-                            @endphp
-                            <button type="button"
-                                data-room-chip
-                                data-room="{{ $room['code'] }}"
-                                data-name="{{ $room['name'] }}"
-                                data-status="{{ $room['status'] }}"
-                                aria-pressed="{{ $room['code'] === 'A-03' ? 'true' : 'false' }}"
-                                class="min-h-11 rounded-lg border border-[var(--line)] text-xs font-semibold {{ $statusClass }}">{{ $room['code'] }}</button>
-                        @endforeach
-                    </div>
-
-                    <p data-room-detail class="mt-3 text-xs text-[var(--text-muted)]" aria-live="polite">A-03 · Andi · Lunas</p>
-                </article>
-
-                {{-- Tagihan --}}
-                <article data-bento-tile="tagihan" class="relative flex flex-col rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 lg:col-span-2">
-                    <h3 class="text-base font-semibold">Tagihan</h3>
-                    <p class="mt-0.5 text-xs text-[var(--text-faint)]">Contoh data</p>
-
-                    <ul class="mt-3 space-y-1.5 text-xs">
-                        <li class="flex items-center justify-between rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2">
-                            <span>A-03 · Andi</span>
-                            <span class="rounded-full bg-[var(--accent-9)] px-2 py-0.5 font-semibold text-[var(--accent-contrast)]">Lunas</span>
-                        </li>
-                        <li class="flex items-center justify-between rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2">
-                            <span>B-01 · Sari</span>
-                            <span class="rounded-full border border-[var(--line)] px-2 py-0.5 font-semibold text-[var(--text-muted)]">Menunggu</span>
-                        </li>
-                        <li data-bill-new hidden class="flex items-center justify-between rounded-lg border border-[var(--line)] bg-[var(--bg)] px-3 py-2">
-                            <span>A-05 · Rina</span>
-                            <span class="rounded-full border border-[var(--accent-9)] px-2 py-0.5 font-semibold text-[var(--accent-11)]">Baru</span>
-                        </li>
-                    </ul>
-
-                    <button type="button" data-bill-add class="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 text-xs font-semibold hover:bg-[var(--panel-hover)] disabled:cursor-default disabled:opacity-60">Buat tagihan bulan ini</button>
-                </article>
-
-                {{-- Bukti bayar --}}
-                <article data-bento-tile="bukti" class="relative flex flex-col rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 lg:col-span-3">
-                    <h3 class="text-base font-semibold">Bukti bayar</h3>
-                    <p class="mt-0.5 text-xs text-[var(--text-faint)]">Contoh data</p>
-
-                    <div class="mt-4 flex items-center gap-4 rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
-                        <svg viewBox="0 0 9 9" class="h-16 w-16 shrink-0 text-[var(--text)]" fill="currentColor" aria-hidden="true">
-                            <rect width="3" height="3"/><rect x="6" width="3" height="3"/><rect y="6" width="3" height="3"/>
-                            <rect x="1" y="1" width="1" height="1" fill="var(--bg)"/><rect x="7" y="1" width="1" height="1" fill="var(--bg)"/><rect x="1" y="7" width="1" height="1" fill="var(--bg)"/>
-                            <rect x="4" y="4" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/>
-                        </svg>
-                        <div class="min-w-0">
-                            <p class="text-sm font-semibold">Rp1.200.000</p>
-                            <p class="text-xs text-[var(--text-muted)]">Transfer bank · 12 Nov</p>
-                            <p data-receipt-stamp hidden class="mt-1 inline-flex rounded-full bg-[var(--accent-9)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-contrast)]">Terverifikasi · QR-8F2A</p>
-                        </div>
-                    </div>
-
-                    <div class="mt-3 flex gap-2">
-                        <button type="button" data-receipt-verify class="inline-flex min-h-11 items-center justify-center rounded-xl bg-[var(--accent-9)] px-3 text-xs font-semibold text-[var(--accent-contrast)]">Verifikasi</button>
-                        <button type="button" data-receipt-reset hidden class="inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 text-xs font-semibold hover:bg-[var(--panel-hover)]">Ulangi</button>
-                    </div>
-                </article>
-
-                {{-- Impor --}}
-                <article data-bento-tile="impor" class="relative flex flex-col rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-5 lg:col-span-3">
-                    <h3 class="text-base font-semibold">Impor CSV/XLSX</h3>
-                    <p class="mt-0.5 text-xs text-[var(--text-faint)]">Contoh data</p>
-
-                    <div class="mt-4 rounded-xl border border-dashed border-[var(--line)] bg-[var(--bg)] p-4">
-                        <p class="text-xs font-medium">data-kos.xlsx</p>
-                        <div class="mt-3 h-1.5 rounded-full bg-[var(--line)]">
-                            <div data-import-progress class="h-full w-0 rounded-full bg-[var(--accent-9)]"></div>
-                        </div>
-                        <p data-import-result hidden class="mt-3 text-xs text-[var(--text-muted)]">42 kamar · 38 penghuni siap diimpor</p>
-                    </div>
-
-                    <button type="button" data-import-run class="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--bg)] px-3 text-xs font-semibold hover:bg-[var(--panel-hover)] disabled:cursor-default disabled:opacity-60">Coba impor</button>
-                </article>
-            </div>
-        </section>
+        @include('public.partials.partner-map')
 
         {{-- Paket --}}
-        <section id="paket" class="mx-auto w-full max-w-6xl scroll-mt-24 px-5 pt-16 sm:px-6 sm:pt-24 lg:px-8">
+        <section id="paket" data-scroll-reveal class="mx-auto w-full max-w-6xl scroll-mt-24 px-5 pt-16 sm:px-6 sm:pt-24 lg:px-8">
             <div class="max-w-2xl">
                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-11)]">Harga transparan</p>
-                <h2 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Paket langganan</h2>
-                <p class="mt-3 text-[15px] leading-relaxed text-[var(--text-muted)]">
+                <h2 class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Paket langganan</h2>
+                <p class="mt-4 max-w-[40rem] text-base leading-relaxed text-[var(--text-muted)]">
                     Pilih masa aktif yang paling sesuai. Harga sudah termasuk seluruh fitur.
                 </p>
             </div>
 
-            <div class="mt-6 inline-flex rounded-xl border border-[var(--line)] bg-[var(--panel)] p-1" role="group" aria-label="Tampilan harga">
-                <button type="button" data-pricing-mode="total" aria-pressed="true" class="min-h-11 rounded-lg px-4 text-sm font-semibold">Total</button>
-                <button type="button" data-pricing-mode="monthly" aria-pressed="false" class="min-h-11 rounded-lg px-4 text-sm font-semibold">Per bulan</button>
-            </div>
-
-            <div class="mt-8 grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="mt-8 grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3" data-plan-options role="radiogroup" aria-label="Pilih paket langganan">
                 @foreach ($plans as $plan)
                     @php
                         $featured = (int) $plan['months'] === 12;
+                        $selected = $loop->first;
                         $monthly = (int) round($plan['price'] / $plan['months'], -3);
                         $savings = (int) ($baseMonthly * $plan['months'] - $plan['price']);
                     @endphp
 
-                    <article @if ($featured) data-plan-featured @endif class="relative flex flex-col rounded-2xl border bg-[var(--panel)] p-6 {{ $featured ? 'border-[var(--accent-9)] shadow-[var(--shadow)]' : 'border-[var(--line)]' }}">
+                    <article
+                        @if ($featured) data-plan-featured="true" @endif
+                        data-plan-card
+                        data-plan-months="{{ $plan['months'] }}"
+                        class="plan-card relative flex flex-col rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-6 {{ $selected ? 'is-selected' : '' }}"
+                    >
                         @if ($featured)
-                            <span class="absolute -top-3 left-6 inline-flex items-center gap-1 rounded-full bg-[var(--accent-9)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-contrast)]">
+                            <span data-plan-recommendation class="pointer-events-none absolute -top-3 left-6 z-10 inline-flex items-center gap-1 rounded-full bg-[var(--accent-9)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-contrast)]">
                                 <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9L12 3Z"/></svg>
                                 Paling hemat
                             </span>
                         @endif
 
-                        <p class="text-sm font-semibold text-[var(--text-muted)]">{{ $plan['label'] }}</p>
+                        <button
+                            type="button"
+                            data-plan-option
+                            role="radio"
+                            aria-checked="{{ $selected ? 'true' : 'false' }}"
+                            tabindex="{{ $selected ? '0' : '-1' }}"
+                            class="plan-select absolute inset-0 z-0 rounded-2xl"
+                            aria-label="Pilih paket {{ $plan['label'] }}"
+                        ></button>
+
+                        <div class="flex items-center justify-between gap-3">
+                            <p data-plan-label class="text-sm font-semibold text-[var(--text-muted)]">{{ $plan['label'] }}</p>
+                            <span data-plan-selection-status @if (! $selected) hidden @endif class="rounded-full border border-[var(--accent-11)] px-2 py-1 text-[11px] font-semibold text-[var(--accent-11)]">Paket dipilih</span>
+                        </div>
                         <p class="mt-3 flex items-baseline gap-1 font-mono text-3xl font-medium tracking-tight">
-                            <span data-plan-amount data-total="Rp{{ number_format($plan['price'], 0, ',', '.') }}" data-monthly="Rp{{ number_format($monthly, 0, ',', '.') }}">Rp{{ number_format($plan['price'], 0, ',', '.') }}</span>
-                            <span data-plan-period class="text-sm font-normal text-[var(--text-muted)]" hidden>/bulan</span>
+                            <span data-plan-price>Rp{{ number_format($plan['price'], 0, ',', '.') }}</span>
                         </p>
-                        <p data-plan-sub data-total="≈ Rp{{ number_format($monthly, 0, ',', '.') }}/bulan" data-monthly="Total Rp{{ number_format($plan['price'], 0, ',', '.') }}" class="mt-1 text-sm text-[var(--text-muted)]">≈ Rp{{ number_format($monthly, 0, ',', '.') }}/bulan</p>
+                        <p class="mt-1 text-sm text-[var(--text-muted)]">≈ Rp{{ number_format($monthly, 0, ',', '.') }}/bulan</p>
 
                         @if ($savings > 0)
                             <p class="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-[var(--accent-9)] px-2.5 py-1 text-[11px] font-semibold text-[var(--accent-contrast)]">
@@ -442,8 +304,8 @@
 
                         <div class="mt-6 flex-1"></div>
 
-                        <a href="{{ url('/pesan/'.$plan['months']) }}" class="inline-flex min-h-11 items-center justify-center rounded-xl px-4 py-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-9)] {{ $featured ? 'bg-[var(--accent-9)] text-[var(--accent-contrast)] hover:bg-[var(--accent-10)]' : 'border border-[var(--line)] bg-[var(--bg)] text-[var(--text)] hover:bg-[var(--panel-hover)]' }}">
-                            Pesan {{ $plan['label'] }}
+                        <a href="{{ url('/pesan/'.$plan['months']) }}" data-plan-cta class="plan-cta relative z-10 inline-flex min-h-11 items-center justify-center rounded-xl border px-4 py-3 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-9)]">
+                            {{ $selected ? 'Lanjutkan dengan paket '.$plan['label'] : 'Pesan '.$plan['label'] }}
                         </a>
                     </article>
                 @endforeach
@@ -472,10 +334,10 @@
         </section>
 
         {{-- FAQ --}}
-        <section id="faq" class="mx-auto w-full max-w-6xl scroll-mt-24 px-5 pt-16 sm:px-6 sm:pt-24 lg:px-8">
+        <section id="faq" data-scroll-reveal class="mx-auto w-full max-w-6xl scroll-mt-24 px-5 pt-16 sm:px-6 sm:pt-24 lg:px-8">
             <div class="max-w-2xl">
                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-11)]">Masih ragu?</p>
-                <h2 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Pertanyaan yang sering diajukan</h2>
+                <h2 class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Pertanyaan yang sering diajukan</h2>
             </div>
 
             <div class="mt-8 grid max-w-3xl grid-cols-1 gap-3">
@@ -492,12 +354,12 @@
         </section>
 
         {{-- Kontak --}}
-        <section id="kontak" class="mx-auto w-full max-w-6xl scroll-mt-24 px-5 pt-16 sm:px-6 sm:pt-24 lg:px-8">
+        <section id="kontak" data-scroll-reveal class="mx-auto w-full max-w-6xl scroll-mt-24 px-5 pt-16 sm:px-6 sm:pt-24 lg:px-8">
             <div class="grid grid-cols-1 gap-6 rounded-2xl border border-[var(--line)] bg-[var(--panel)] p-6 sm:p-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-11)]">Kontak</p>
-                    <h2 class="mt-3 text-2xl font-semibold tracking-tight sm:text-3xl">Hubungi pemilik sistem</h2>
-                    <p class="mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-muted)]">
+                    <h2 class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Hubungi pemilik sistem</h2>
+                    <p class="mt-4 max-w-[40rem] text-base leading-relaxed text-[var(--text-muted)]">
                         Ada pertanyaan sebelum memesan? Hubungi langsung lewat kanal berikut.
                     </p>
                     <a href="mailto:{{ $owner['email'] }}" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[var(--accent-11)] hover:underline">

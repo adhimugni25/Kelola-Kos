@@ -13,7 +13,6 @@ use App\Models\KostSubscription;
 use App\Models\PaymentChannel;
 use App\Models\PlanOrder;
 use App\Models\User;
-use App\Services\AccountActivationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
@@ -267,6 +266,39 @@ class PlanOrderTest extends TestCase
             ->assertSee('1');
     }
 
+    public function test_admin_can_search_orders_and_keep_the_status_filter_in_pagination(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::SuperAdmin]);
+
+        foreach (range(1, 21) as $index) {
+            PlanOrder::create([
+                'code' => 'ORDER-'.str_pad((string) $index, 3, '0', STR_PAD_LEFT),
+                'plan_months' => 3,
+                'plan_label' => '3 bulan',
+                'amount' => 450000,
+                'full_name' => $index === 21 ? 'Siti Search' : 'Pemesan '.$index,
+                'email' => 'owner'.$index.'@example.test',
+                'phone' => '08123456789',
+                'kost_name' => 'Kos Melati',
+                'kost_address' => 'Jl. Melati 1',
+                'status' => 'submitted',
+            ]);
+        }
+
+        $this->actingAs($admin)
+            ->get(route('admin.orders.index', ['search' => 'Siti Search', 'status' => 'submitted']))
+            ->assertOk()
+            ->assertSee('Siti Search')
+            ->assertDontSee('Pemesan 1')
+            ->assertSee('menu-toolbar', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.orders.index', ['status' => 'submitted', 'page' => 2]))
+            ->assertOk()
+            ->assertSee('href="'.e(route('admin.orders.index', ['status' => 'submitted', 'page' => 1])).'"', false)
+            ->assertSee('aria-current="page">2</span>', false);
+    }
+
     public function test_manager_cannot_open_order_inbox_or_download_proof(): void
     {
         Storage::fake('local');
@@ -281,7 +313,7 @@ class PlanOrderTest extends TestCase
         $this->actingAs($manager)->get("/admin/orders/{$order->id}/proof")->assertForbidden();
     }
 
-    public function test_approval_creates_manager_kost_activation_and_sends_email(): void
+    public function test_approval_creates_kost_and_subscription_without_manager_account(): void
     {
         Mail::fake();
 
@@ -292,25 +324,24 @@ class PlanOrderTest extends TestCase
             ->put("/admin/orders/{$order->id}/approve")
             ->assertRedirect("/admin/orders/{$order->id}");
 
-        $manager = User::where('email', 'siti@example.test')->firstOrFail();
-
-        $this->assertSame(UserRole::Manager, $manager->role);
-        $this->assertNotNull($manager->kosts()->first());
-
         $order->refresh();
 
         $this->assertSame(PlanOrderStatus::Approved, $order->status);
-        $this->assertSame($manager->id, $order->user_id);
+        $this->assertSame($admin->id, $order->reviewed_by);
         $this->assertNotNull($order->kost_id);
-        $this->assertDatabaseHas('kost_managers', [
+        $this->assertNull($order->user_id);
+        $this->assertSame('Kos Melati', $order->kost->name);
+        $this->assertSame(0, User::where('email', 'siti@example.test')->count());
+        $this->assertDatabaseCount('account_activations', 0);
+        $this->assertDatabaseHas('kost_subscriptions', [
             'kost_id' => $order->kost_id,
-            'user_id' => $manager->id,
+            'plan_order_id' => $order->id,
+            'status' => 'active',
         ]);
-        $this->assertDatabaseCount('account_activations', 1);
         Mail::assertSent(PlanOrderApprovedMail::class);
     }
 
-    public function test_double_approval_does_not_duplicate_user_or_kost(): void
+    public function test_double_approval_is_idempotent_and_does_not_duplicate_kost_or_subscription(): void
     {
         Mail::fake();
 
@@ -320,12 +351,14 @@ class PlanOrderTest extends TestCase
         $this->actingAs($admin)->put("/admin/orders/{$order->id}/approve")->assertRedirect();
         $this->actingAs($admin)->put("/admin/orders/{$order->id}/approve")->assertRedirect();
 
-        $this->assertSame(1, User::where('email', 'siti@example.test')->count());
+        $this->assertSame(0, User::where('email', 'siti@example.test')->count());
         $this->assertSame(1, Kost::where('name', 'Kos Melati')->count());
-        $this->assertSame(1, AccountActivation::count());
+        $this->assertSame(1, KostSubscription::where('plan_order_id', $order->id)->count());
+        $this->assertSame(0, AccountActivation::count());
+        Mail::assertSent(PlanOrderApprovedMail::class, 1);
     }
 
-    public function test_approval_refuses_existing_email_without_changing_account(): void
+    public function test_approval_does_not_touch_an_existing_account_with_the_same_email(): void
     {
         Mail::fake();
 
@@ -342,12 +375,13 @@ class PlanOrderTest extends TestCase
 
         $this->actingAs($admin)
             ->put("/admin/orders/{$order->id}/approve")
-            ->assertSessionHasErrors('email');
+            ->assertRedirect("/admin/orders/{$order->id}");
 
         $this->assertSame($oldHash, $existing->fresh()->password);
         $this->assertSame(UserRole::Resident, $existing->fresh()->role);
-        $this->assertSame(PlanOrderStatus::Submitted, $order->fresh()->status);
+        $this->assertSame(PlanOrderStatus::Approved, $order->fresh()->status);
         $this->assertNull($order->fresh()->user_id);
+        $this->assertSame(0, $existing->kosts()->count());
     }
 
     public function test_reject_saves_reason_and_allows_new_proof(): void
@@ -369,7 +403,7 @@ class PlanOrderTest extends TestCase
         Mail::assertSent(PlanOrderRejectedMail::class);
     }
 
-    public function test_resend_replaces_activation_token(): void
+    public function test_second_approval_does_not_resend_the_approval_email(): void
     {
         Mail::fake();
 
@@ -377,15 +411,14 @@ class PlanOrderTest extends TestCase
         $order = $this->submittedOrder();
 
         $this->actingAs($admin)->put("/admin/orders/{$order->id}/approve")->assertRedirect();
-        $order->refresh();
-
-        $oldToken = app(AccountActivationService::class)->issue($order->user);
+        Mail::assertSent(PlanOrderApprovedMail::class, 1);
 
         $this->actingAs($admin)
-            ->post("/admin/orders/{$order->id}/resend")
-            ->assertRedirect("/admin/orders/{$order->id}");
+            ->put("/admin/orders/{$order->id}/approve")
+            ->assertRedirect("/admin/orders/{$order->id}")
+            ->assertSessionHas('status', 'Pesanan ini sudah disetujui.');
 
-        $this->get("/aktivasi/{$oldToken}")->assertNotFound();
-        Mail::assertSent(PlanOrderApprovedMail::class);
+        Mail::assertSent(PlanOrderApprovedMail::class, 1);
+        $this->assertDatabaseCount('account_activations', 0);
     }
 }

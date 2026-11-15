@@ -159,6 +159,118 @@ class PaymentChannelTest extends TestCase
         $this->assertSame('Kanal B', $channelB->fresh()->label);
     }
 
+    public function test_manager_catalog_lists_system_providers_with_logos(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager']);
+        $kost = $this->kostWithManager($manager);
+
+        $this->actingAs($manager)
+            ->get("/manage/kosts/{$kost->id}/channels")
+            ->assertOk()
+            ->assertSee('BCA')
+            ->assertSee('BJB')
+            ->assertSee('ShopeePay')
+            ->assertSee('QRIS')
+            ->assertSee('images/payment/bca.svg', false)
+            ->assertSee('Simpan metode pembayaran');
+    }
+
+    public function test_manager_activates_catalog_provider_with_account_details(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager']);
+        $kost = $this->kostWithManager($manager);
+
+        $this->actingAs($manager)
+            ->put("/manage/kosts/{$kost->id}/channels/catalog", [
+                'channels' => [
+                    'bca' => [
+                        'is_active' => '1',
+                        'account_number' => '1234567890',
+                        'account_name' => 'Siti Pemilik',
+                    ],
+                    'bri' => [
+                        'is_active' => '0',
+                    ],
+                ],
+            ])
+            ->assertRedirect("/manage/kosts/{$kost->id}/channels");
+
+        $this->assertDatabaseHas('payment_channels', [
+            'kost_id' => $kost->id,
+            'type' => 'bank_transfer',
+            'provider' => 'BCA',
+            'label' => 'BCA',
+            'account_number' => '1234567890',
+            'account_name' => 'Siti Pemilik',
+            'is_active' => true,
+        ]);
+
+        $this->assertDatabaseMissing('payment_channels', [
+            'kost_id' => $kost->id,
+            'provider' => 'BRI',
+        ]);
+    }
+
+    public function test_catalog_requires_account_details_when_provider_is_active(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager']);
+        $kost = $this->kostWithManager($manager);
+
+        $this->actingAs($manager)
+            ->put("/manage/kosts/{$kost->id}/channels/catalog", [
+                'channels' => [
+                    'bca' => ['is_active' => '1'],
+                ],
+            ])
+            ->assertSessionHasErrors(['channels.bca.account_number', 'channels.bca.account_name']);
+    }
+
+    public function test_catalog_requires_qris_image_when_activated(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager']);
+        $kost = $this->kostWithManager($manager);
+
+        $this->actingAs($manager)
+            ->put("/manage/kosts/{$kost->id}/channels/catalog", [
+                'channels' => [
+                    'qris' => ['is_active' => '1'],
+                ],
+            ])
+            ->assertSessionHasErrors('channels.qris.qr');
+    }
+
+    public function test_catalog_does_not_touch_channels_of_another_kost(): void
+    {
+        $manager = User::factory()->create(['role' => 'manager']);
+        $kost = $this->kostWithManager($manager, 'Kos A');
+        $other = $this->kostWithManager(User::factory()->create(['role' => 'manager']), 'Kos B');
+
+        $otherChannel = PaymentChannel::create([
+            'kost_id' => $other->id,
+            'type' => 'bank_transfer',
+            'provider' => 'BCA',
+            'label' => 'BCA',
+            'account_number' => '999',
+            'account_name' => 'Pemilik Lain',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($manager)
+            ->put("/manage/kosts/{$kost->id}/channels/catalog", [
+                'channels' => [
+                    'bca' => [
+                        'is_active' => '1',
+                        'account_number' => '123',
+                        'account_name' => 'Siti',
+                    ],
+                ],
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('999', $otherChannel->fresh()->account_number);
+        $this->assertSame('Pemilik Lain', $otherChannel->fresh()->account_name);
+    }
+
     /**
      * @return array{0: Kost, 1: Invoice, 2: User}
      */

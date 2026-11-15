@@ -99,43 +99,34 @@
             <p class="note" style="margin:0 0 4px;">Waktu tinjauan</p>
             <p style="margin:0 0 10px;">{{ $order->reviewed_at?->format('d/m/Y H:i') ?? '—' }}</p>
 
-            <p class="note" style="margin:0 0 4px;">Akun dan aktivasi</p>
-            @if ($order->user)
-                <p style="margin:0 0 4px;">Akun: {{ $order->user->email }}</p>
-                @if ($activation)
-                    <p class="note" style="margin:0;">
-                        Tautan aktivasi dibuat {{ $activation->created_at->format('d/m/Y H:i') }},
-                        berlaku sampai {{ $activation->expires_at->format('d/m/Y H:i') }},
-                        status {{ $activation->used_at ? 'sudah dipakai' : 'belum dipakai' }}.
-                    </p>
-                @else
-                    <p class="note" style="margin:0;">Belum ada tautan aktivasi.</p>
-                @endif
+            <p class="note" style="margin:0 0 4px;">Kos dan langganan</p>
+            <p style="margin:0 0 4px;">Kos: {{ $order->kost?->name ?? 'Belum dibuat' }}</p>
+            @if ($order->subscription)
+                <p class="note" style="margin:0;">
+                    Langganan {{ $order->subscription->status->value }},
+                    {{ $order->subscription->starts_on->format('d/m/Y') }}–{{ $order->subscription->ends_on->format('d/m/Y') }}.
+                </p>
             @else
-                <p class="note" style="margin:0;">Akun pengelola belum dibuat.</p>
+                <p class="note" style="margin:0;">Langganan belum dibuat.</p>
             @endif
         </div>
 
         <div class="glass" style="padding:20px;">
             @if ($order->status === \App\Enums\PlanOrderStatus::Submitted)
                 <h2 style="font-size:18px;margin:0 0 8px;">Setujui pesanan</h2>
-                <p class="note" style="margin:0 0 12px;">Akun pengelola dan kos dibuat setelah pesanan disetujui. Email aktivasi dikirim ke {{ $order->email }}.</p>
+                <p class="note" style="margin:0 0 12px;">Persetujuan akan membuat kos dan mengaktifkan langganan. Akun pengelola dibuat terpisah melalui menu Pengelola.</p>
 
                 <form method="POST" action="{{ route('admin.orders.approve', $order) }}">
                     @csrf
                     @method('PUT')
-                    <button type="submit" class="btn btn-primary">Setujui dan buat akun</button>
+                    <button type="submit" class="btn btn-primary">Setujui dan aktifkan langganan</button>
                 </form>
             @elseif ($order->status === \App\Enums\PlanOrderStatus::Approved)
-                <h2 style="font-size:18px;margin:0 0 8px;">Akun sudah dibuat</h2>
+                <h2 style="font-size:18px;margin:0 0 8px;">Langganan sudah aktif</h2>
                 <p class="note" style="margin:0 0 12px;">
-                    Pengelola: {{ $order->user?->email ?? '—' }} · Kos: {{ $order->kost?->name ?? $order->kost_name }}.
+                    Kos: {{ $order->kost?->name ?? $order->kost_name }}. Buat akun pengelola dan tautkan ke kos ini melalui menu Pengelola.
                 </p>
-
-                <form method="POST" action="{{ route('admin.orders.resend', $order) }}">
-                    @csrf
-                    <button type="submit" class="btn btn-secondary">Kirim ulang email aktivasi</button>
-                </form>
+                <a class="btn btn-secondary" href="{{ route('admin.managers.index') }}">Buka menu Pengelola</a>
             @else
                 <p class="note" style="margin:0;">Pesanan ini belum siap disetujui.</p>
             @endif

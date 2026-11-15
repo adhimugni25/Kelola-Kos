@@ -25,7 +25,7 @@ class SecurityHeaders
             "base-uri 'self'",
             "frame-ancestors 'none'",
             "form-action 'self'",
-            "img-src 'self' data:",
+            "img-src 'self' data: https://tile.openstreetmap.org",
             "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
             "script-src 'self' 'unsafe-inline'",
             "font-src 'self' data: https://fonts.bunny.net",

@@ -3,20 +3,25 @@
         <h1 class="page-title">Laporan</h1>
         <p class="page-subtitle">Rekap okupansi dan tagihan {{ $kost->name }}. Data kos lain tidak ikut.</p>
 
-        @include('manage.partials.nav', ['kost' => $kost])
+        <x-menu-toolbar placeholder="Cari nama penghuni" :search="$search" :reset-url="route('manage.kosts.reports.index', ['kost' => $kost, 'period' => $period])">
+            <x-slot:filters>
+                <label class="menu-filter">
+                    <span>Periode tagihan</span>
+                    <input name="period" type="month" value="{{ $period }}" required>
+                </label>
+            </x-slot:filters>
+        </x-menu-toolbar>
 
         <div class="glass" style="padding: 16px 20px; margin-bottom: 20px;">
             <form method="GET" action="{{ route('manage.kosts.reports.index', $kost) }}"
                 style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
-                <div class="field" style="margin:0;">
-                    <label class="label" for="period">Periode tagihan</label>
-                    <input class="input mono" id="period" name="period" type="month" value="{{ $period }}" required>
-                </div>
+                <input type="hidden" name="search" value="{{ $search }}">
                 <button type="submit" class="btn btn-secondary">Tampilkan</button>
                 <a href="{{ route('manage.kosts.reports.export', ['kost' => $kost, 'period' => $period]) }}"
                     class="btn btn-primary">Ekspor CSV</a>
             </form>
         </div>
+        <x-menu-pagination :paginator="$invoicePaginator" />
 
         <h2 style="font-size:18px;margin:0 0 10px;">Okupansi kamar</h2>
 
@@ -79,7 +84,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse ($invoices as $invoice)
+                    @forelse ($invoicePaginator as $invoice)
                         <tr>
                             <td class="mono">{{ $invoice->period }}</td>
                             <td>{{ $invoice->resident->full_name }}</td>

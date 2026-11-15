@@ -1,14 +1,24 @@
 <x-layout :title="'Kamar ' . $kost->name">
     <div class="page">
-        <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start;">
-            <div>
-                <h1 class="page-title">Kamar</h1>
-                <p class="page-subtitle">Kode kamar disimpan persis seperti yang kamu tulis.</p>
-            </div>
-            <a href="{{ route('manage.kosts.rooms.create', $kost) }}" class="btn btn-primary">Tambah kamar</a>
-        </div>
+        <x-menu-shell title="Kamar" subtitle="Kode kamar disimpan persis seperti yang kamu tulis.">
+            <x-slot:actions>
+                <a href="{{ route('manage.kosts.rooms.bulk-create', $kost) }}" class="btn">Buat kamar massal</a>
+                <a href="{{ route('manage.kosts.rooms.create', $kost) }}" class="btn btn-primary">Tambah kamar</a>
+            </x-slot:actions>
 
-        @include('manage.partials.nav', ['kost' => $kost])
+        <x-menu-toolbar :placeholder="__('Cari kode atau nama kamar')" :search="$search" :reset-url="route('manage.kosts.rooms.index', $kost)">
+            <x-slot:filters>
+                <label class="menu-filter">
+                    <span>Status kamar</span>
+                    <select name="status">
+                        <option value="">Semua status</option>
+                        @foreach (\App\Enums\RoomStatus::cases() as $roomStatus)
+                            <option value="{{ $roomStatus->value }}" @selected($status === $roomStatus->value)>{{ $roomStatus->label() }}</option>
+                        @endforeach
+                    </select>
+                </label>
+            </x-slot:filters>
+        </x-menu-toolbar>
 
         @if (session('status'))
             <p class="status">{{ session('status') }}</p>
@@ -18,7 +28,38 @@
             <p class="status" style="border-color: var(--danger); color: var(--danger);">{{ $errors->first() }}</p>
         @endif
 
-        <div class="glass" style="padding: 8px 0; overflow-x:auto;">
+        <ul class="room-mobile-list" aria-label="Daftar kamar">
+            @forelse ($rooms as $room)
+                <li class="glass room-mobile-card">
+                    <div class="room-mobile-card-heading">
+                        <h2 class="room-mobile-card-title">Kamar {{ $room->code }}</h2>
+                        <span class="chip">{{ $room->status->label() }}</span>
+                    </div>
+                    <dl class="room-mobile-card-details">
+                        <div>
+                            <dt>Harga per bulan</dt>
+                            <dd class="mono">Rp{{ number_format($room->price_monthly, 0, ',', '.') }}</dd>
+                        </div>
+                        <div>
+                            <dt>Fasilitas</dt>
+                            <dd>{{ $room->facilities->pluck('name')->join(', ') ?: 'Belum ada fasilitas' }}</dd>
+                        </div>
+                    </dl>
+                    <div class="room-mobile-card-actions">
+                        <a href="{{ route('manage.kosts.rooms.edit', [$kost, $room]) }}" class="btn btn-secondary btn-sm">Ubah kamar</a>
+                        <form method="POST" action="{{ route('manage.kosts.rooms.destroy', [$kost, $room]) }}" onsubmit="return confirm('Hapus kamar ini?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-secondary btn-sm room-mobile-delete">Hapus kamar</button>
+                        </form>
+                    </div>
+                </li>
+            @empty
+                <li class="glass room-mobile-empty">Belum ada kamar. Tambahkan yang pertama.</li>
+            @endforelse
+        </ul>
+
+        <div class="glass room-desktop-table" style="padding: 8px 0; overflow-x:auto;">
             <table class="table">
                 <thead>
                     <tr>
@@ -53,5 +94,7 @@
                 </tbody>
             </table>
         </div>
+        <x-menu-pagination :paginator="$rooms" />
+        </x-menu-shell>
     </div>
 </x-layout>

@@ -1,28 +1,37 @@
 <x-layout :title="'Pilih kamar — ' . $kost->name">
-    <div class="page" style="max-width: 820px;">
-        <h1 class="page-title">Pilih kamar</h1>
-        <p class="page-subtitle">{{ $kost->name }}</p>
-
-        @include('resident.booking.steps', ['current' => 1])
+    <div class="page booking-page">
+        @include('resident.booking.header', ['current' => 1])
 
         @if ($errors->any())
-            <p class="status" style="border-color: var(--danger); color: var(--danger);">{{ $errors->first() }}</p>
+            <p class="status booking-alert" role="alert">{{ $errors->first() }}</p>
         @endif
 
-        <form method="POST" action="{{ route('resident.book.room.store', $kost) }}">
+        <form method="POST" action="{{ route('resident.book.room.store', $kost) }}" class="booking-form">
             @csrf
 
+            <div class="room-selection-grid booking-room-grid">
             @forelse ($rooms as $room)
-                <label class="glass" style="display:block;padding:16px;margin-bottom:10px;cursor:pointer;">
-                    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;">
-                        <span>
+                <label class="glass room-selection-card">
+                    <div class="room-image-frame">
+                        @if ($room->image_path && Storage::disk('local')->exists($room->image_path))
+                            <img src="{{ route('rooms.image', $room) }}" alt="Gambar kamar {{ $room->code }}" class="room-image">
+                        @else
+                            <div class="room-image-placeholder" role="img" aria-label="Kamar {{ $room->code }} belum memiliki gambar">
+                                Kamar {{ $room->code }} belum memiliki gambar
+                            </div>
+                        @endif
+                    </div>
+                    <div class="room-selection-content">
+                        <div class="room-selection-header">
+                            <span class="room-selection-title">
                             <input type="radio" name="room_id" value="{{ $room->id }}" @checked((int) old('room_id', $selectedRoomId) === $room->id)>
-                            <span class="mono" style="font-weight:600;margin-left:6px;">{{ $room->code }}</span>
+                            <span class="mono">{{ $room->code }}</span>
                             @if ($room->name)
-                                <span class="note">· {{ $room->name }}</span>
+                                <span class="note">{{ $room->name }}</span>
                             @endif
-                        </span>
-                        <span class="mono" style="font-weight:600;">Rp{{ number_format($room->price_monthly, 0, ',', '.') }} / bulan</span>
+                            </span>
+                            <span class="room-selection-price">Rp{{ number_format($room->price_monthly, 0, ',', '.') }}<small>/ bulan</small></span>
+                        </div>
                     </div>
 
                     @if ($room->facilities->isNotEmpty())
@@ -32,17 +41,23 @@
                     @endif
                 </label>
             @empty
-                <div class="glass" style="padding:20px;">
+                <div class="glass room-selection-empty">
                     <p class="note" style="margin:0;">Tidak ada kamar kosong saat ini.</p>
                 </div>
             @endforelse
+            </div>
 
             @error('room_id') <p class="error">{{ $message }}</p> @enderror
 
             @if ($rooms->isNotEmpty())
-                <button type="submit" class="btn btn-primary" style="margin-top:12px;">Lanjut pilih layanan</button>
+                <div class="booking-actions booking-actions-between">
+                    <a href="{{ route('resident.book.identity', $kost) }}" class="btn btn-secondary">Kembali</a>
+                    <button type="submit" class="btn btn-primary">Lanjut pilih layanan</button>
+                </div>
             @endif
-            <a href="{{ route('resident.book.identity', $kost) }}" class="btn btn-secondary" style="margin-top:12px;">Kembali</a>
+            @if ($rooms->isEmpty())
+                <a href="{{ route('resident.book.identity', $kost) }}" class="btn btn-secondary">Kembali</a>
+            @endif
         </form>
     </div>
 </x-layout>

@@ -12,12 +12,15 @@ use Illuminate\View\View;
 
 class FacilityController extends Controller
 {
-    public function index(Kost $kost): View
+    public function index(Request $request, Kost $kost): View
     {
+        $search = trim((string) $request->query('search', ''));
+
         return view('manage.facilities.index', [
             'kost' => $kost,
-            'facilities' => $kost->sharedFacilities()->orderBy('name')->get(),
-            'services' => $kost->personalServices()->orderBy('name')->get(),
+            'search' => $search,
+            'facilities' => $kost->sharedFacilities()->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))->orderBy('name')->paginate(20, ['*'], 'facilities_page')->withQueryString(),
+            'services' => $kost->personalServices()->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))->orderBy('name')->paginate(20, ['*'], 'services_page')->withQueryString(),
         ]);
     }
 

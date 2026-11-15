@@ -3,7 +3,7 @@
         <h1 class="page-title">Form penghuni</h1>
         <p class="page-subtitle">Kolom inti selalu ada: nama lengkap, telepon, email. Tambahan di sini hanya yang kamu butuhkan, misalnya NIK atau foto KTP.</p>
 
-        @include('manage.partials.nav', ['kost' => $kost])
+        <x-menu-toolbar placeholder="Cari kunci atau label kolom" :search="$search" :reset-url="route('manage.kosts.fields.index', $kost)" />
 
         @if (session('status'))
             <p class="status">{{ session('status') }}</p>
@@ -37,6 +37,7 @@
                 <button type="submit" class="btn btn-primary">Tambah kolom</button>
             </form>
         </div>
+        <x-menu-pagination :paginator="$fields" />
 
         <div class="glass" style="padding: 8px 0; overflow-x:auto;">
             <table class="table">
