@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Kelola Kos' }}</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}?v=2" type="image/x-icon">
 
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         (function () {
             const saved = localStorage.getItem('theme');
             const dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;

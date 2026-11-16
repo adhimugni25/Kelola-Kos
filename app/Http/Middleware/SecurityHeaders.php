@@ -7,14 +7,21 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Header keamanan dasar untuk semua respons HTML. CSP sengaja mengizinkan
- * gaya dan skrip inline karena tema disimpan lewat skrip kecil di layout.
+ * Header keamanan dasar untuk semua respons HTML. Gaya inline masih diizinkan,
+ * sedangkan skrip inline hanya boleh berjalan dengan nonce per permintaan.
  */
 class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
     {
+        $nonce = base64_encode(random_bytes(16));
+
+        view()->share('cspNonce', $nonce);
+
         $response = $next($request);
+
+        $response->headers->remove('X-Powered-By');
+        header_remove('X-Powered-By');
 
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('X-Frame-Options', 'DENY');
@@ -27,7 +34,7 @@ class SecurityHeaders
             "form-action 'self'",
             "img-src 'self' data: https://tile.openstreetmap.org",
             "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
-            "script-src 'self' 'unsafe-inline'",
+            "script-src 'self' 'nonce-{$nonce}'",
             "font-src 'self' data: https://fonts.bunny.net",
             "connect-src 'self'",
         ]));

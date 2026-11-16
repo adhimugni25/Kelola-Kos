@@ -6,6 +6,7 @@ use App\Enums\FieldType;
 use App\Enums\InvoiceStatus;
 use App\Enums\LeaseStatus;
 use App\Enums\PaymentStatus;
+use App\Enums\UserRole;
 use App\Models\Invoice;
 use App\Models\Kost;
 use App\Models\Lease;
@@ -137,6 +138,48 @@ class SecurityHardeningTest extends TestCase
             'img-src \'self\' data: https://tile.openstreetmap.org',
             (string) $response->headers->get('Content-Security-Policy'),
         );
+    }
+
+    public function test_inline_scripts_use_a_nonce_instead_of_unsafe_inline(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+
+        $csp = (string) $response->headers->get('Content-Security-Policy');
+
+        $this->assertMatchesRegularExpression("/script-src [^;]*'nonce-[^']+'/", $csp);
+        $this->assertStringNotContainsString("script-src 'self' 'unsafe-inline'", $csp);
+        $this->assertMatchesRegularExpression("/script-src [^;]*'self'/", $csp);
+
+        preg_match("/'nonce-([^']+)'/", $csp, $matches);
+
+        $response->assertSee('nonce="'.$matches[1].'"', false);
+    }
+
+    public function test_registration_cannot_escalate_role_through_mass_assignment(): void
+    {
+        $this->post('/register', [
+            'name' => 'Budi Santoso',
+            'email' => 'budi@example.test',
+            'password' => 'RahasiaKuat123',
+            'password_confirmation' => 'RahasiaKuat123',
+            'role' => UserRole::SuperAdmin->value,
+        ])->assertRedirect(route('resident.dashboard'));
+
+        $user = User::where('email', 'budi@example.test')->firstOrFail();
+
+        $this->assertSame(UserRole::Resident, $user->role);
+    }
+
+    public function test_resident_is_forbidden_from_admin_and_manager_areas(): void
+    {
+        $user = $this->residentUser();
+        $kost = $this->kost($this->manager());
+
+        $this->actingAs($user)->get('/admin/managers')->assertForbidden();
+        $this->actingAs($user)->get('/manage')->assertForbidden();
+        $this->actingAs($user)->get("/manage/kosts/{$kost->id}/rooms")->assertForbidden();
     }
 
     public function test_hsts_is_added_only_over_https(): void
