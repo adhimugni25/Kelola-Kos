@@ -116,7 +116,7 @@
         @endif
     </div>
 
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         (function () {
             const select = document.getElementById('plan_months');
             const summary = document.getElementById('plan-summary');

@@ -151,6 +151,7 @@ class SecurityHardeningTest extends TestCase
         $this->assertMatchesRegularExpression("/script-src [^;]*'nonce-[^']+'/", $csp);
         $this->assertStringNotContainsString("script-src 'self' 'unsafe-inline'", $csp);
         $this->assertMatchesRegularExpression("/script-src [^;]*'self'/", $csp);
+        $this->assertStringContainsString("object-src 'none'", $csp);
 
         preg_match("/'nonce-([^']+)'/", $csp, $matches);
 

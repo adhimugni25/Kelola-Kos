@@ -54,7 +54,7 @@
         @media(max-width:760px) { .room-group { grid-template-columns:repeat(2,minmax(0,1fr)); } .room-group .wide { grid-column:1/-1; } }
         @media(max-width:480px) { .room-group { grid-template-columns:1fr; padding:16px; } .room-group .wide { grid-column:auto; } }
     </style>
-    <script>
+    <script nonce="{{ $cspNonce ?? '' }}">
         (() => {
             const groups = document.getElementById('room-groups');
             const addButton = document.getElementById('add-room-group');
