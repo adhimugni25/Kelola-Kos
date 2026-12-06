@@ -73,7 +73,7 @@
                 </div>
             </section>
             <div class="booking-actions booking-actions-end">
-                <button type="submit" class="btn btn-primary">Lanjut pilih kamar</button>
+                <button type="submit" class="btn btn-primary">Lanjut atur layanan</button>
             </div>
         </form>
     </div>
