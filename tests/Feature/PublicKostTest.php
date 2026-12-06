@@ -309,4 +309,23 @@ class PublicKostTest extends TestCase
             ->assertSee('Tidak ada kamar yang cocok')
             ->assertSee('Hapus filter');
     }
+
+    public function test_room_cards_and_panel_point_to_room_first_booking(): void
+    {
+        $kost = $this->kost();
+        $room = Room::create([
+            'kost_id' => $kost->id,
+            'code' => 'A1',
+            'price_monthly' => 700000,
+            'status' => 'available',
+        ]);
+
+        $this->get(route('public.kosts.show', $kost))
+            ->assertOk()
+            ->assertSee('Lihat kamar tersedia')
+            ->assertSee('Pilih kamar untuk mulai')
+            ->assertDontSee('Lihat kamar dan pesan')
+            ->assertSee(route('public.kosts.show', $kost).'#rooms', false)
+            ->assertSee(route('resident.book.identity', ['kost' => $kost, 'room' => $room->id]), false);
+    }
 }

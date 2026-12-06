@@ -50,11 +50,11 @@
                     </p>
                 @endif
                 @guest
-                    <a href="{{ route('register') }}" class="btn btn-primary btn-block">Daftar untuk memesan</a>
-                    <a href="{{ route('login') }}" class="kost-login-link">Sudah punya akun? Masuk</a>
+                    <a href="{{ route('public.kosts.show', $kost) }}#rooms" class="btn btn-primary btn-block">Lihat kamar tersedia</a>
+                    <p class="kost-booking-note">Pilih kamar untuk mulai. Kamu akan diminta masuk atau daftar.</p>
                 @else
                     @if (auth()->user()->isResident())
-                        <a href="{{ route('resident.book.identity', $kost) }}" class="btn btn-primary btn-block">Lihat kamar dan pesan</a>
+                        <a href="{{ route('public.kosts.show', $kost) }}#rooms" class="btn btn-primary btn-block">Lihat kamar tersedia</a>
                     @else
                         <a href="{{ auth()->user()->homeUrl() }}" class="btn btn-secondary btn-block">Buka dasbor</a>
                     @endif
@@ -167,10 +167,10 @@
                                 <div class="kost-room-card-footer">
                                     <div class="kost-room-price"><strong>Rp{{ number_format($room->price_monthly, 0, ',', '.') }}</strong><small>/ bulan</small></div>
                                     @guest
-                                        <a href="{{ route('register') }}" class="kost-room-action">Pilih kamar</a>
+                                        <a href="{{ route('resident.book.identity', ['kost' => $kost, 'room' => $room->id]) }}" class="kost-room-action">Pilih kamar</a>
                                     @else
                                         @if (auth()->user()->isResident())
-                                            <a href="{{ route('resident.book.identity', $kost) }}" class="kost-room-action">Pilih kamar</a>
+                                            <a href="{{ route('resident.book.identity', ['kost' => $kost, 'room' => $room->id]) }}" class="kost-room-action">Pilih kamar</a>
                                         @else
                                             <span class="kost-room-action is-disabled">Khusus penghuni</span>
                                         @endif
