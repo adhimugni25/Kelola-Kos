@@ -66,10 +66,15 @@ class ResidentBookingTest extends TestCase
 
     private function identity(User $resident, Kost $kost, array $overrides = [])
     {
+        $roomId = $overrides['room_id']
+            ?? $kost->rooms()->where('status', 'available')->value('id')
+            ?? $this->room($kost)->id;
+
         return $this->actingAs($resident)->post("/resident/book/{$kost->id}/identity", array_merge([
             'full_name' => $resident->name,
             'phone' => '08123456789',
             'email' => $resident->email,
+            'room_id' => $roomId,
         ], $overrides));
     }
 
@@ -85,13 +90,9 @@ class ResidentBookingTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->actingAs($resident)->get("/resident/book/{$kost->id}")->assertOk();
+        $this->actingAs($resident)->get("/resident/book/{$kost->id}?room={$room->id}")->assertOk();
 
-        $this->identity($resident, $kost)->assertRedirect("/resident/book/{$kost->id}/room");
-
-        $this->actingAs($resident)->post("/resident/book/{$kost->id}/room", [
-            'room_id' => $room->id,
-        ])->assertRedirect("/resident/book/{$kost->id}/services");
+        $this->identity($resident, $kost)->assertRedirect("/resident/book/{$kost->id}/services");
 
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/services", [
             'services' => [$service->id],
@@ -128,33 +129,6 @@ class ResidentBookingTest extends TestCase
         $this->assertSame(now()->startOfMonth()->toDateString(), $subscription->start_month->toDateString());
     }
 
-    public function test_room_selection_shows_image_or_equal_sized_placeholder(): void
-    {
-        Storage::fake('local');
-        $resident = $this->residentUser();
-        $kost = $this->kost();
-        $withImage = $this->room($kost, [
-            'code' => 'A1-1',
-            'image_path' => 'room-images/'.$kost->id.'/room.webp',
-        ]);
-        $withoutImage = $this->room($kost, ['code' => 'A1-2']);
-        Storage::disk('local')->put($withImage->image_path, 'fake-image');
-
-        $this->identity($resident, $kost);
-
-        $this->actingAs($resident)
-            ->get(route('resident.book.room', $kost))
-            ->assertOk()
-            ->assertSee('class="room-image-frame"', false)
-            ->assertSee('class="room-selection-grid booking-room-grid"', false)
-            ->assertSee('class="glass room-selection-card"', false)
-            ->assertSee('class="room-selection-content"', false)
-            ->assertSee(route('rooms.image', $withImage), false)
-            ->assertSee('alt="Gambar kamar A1-1"', false)
-            ->assertSee('class="room-image-placeholder"', false)
-            ->assertSee('Kamar A1-2 belum memiliki gambar', false);
-    }
-
     public function test_payment_step_groups_active_channels_and_rejects_channels_from_another_kost(): void
     {
         $resident = $this->residentUser();
@@ -164,7 +138,6 @@ class ResidentBookingTest extends TestCase
         $otherChannel = $this->channel($this->kost(['name' => 'Kos Lain']), ['label' => 'BNI']);
 
         $this->identity($resident, $kost);
-        $this->actingAs($resident)->post("/resident/book/{$kost->id}/room", ['room_id' => $room->id]);
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/services", []);
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/period", [
             'duration_months' => 1,
@@ -196,7 +169,6 @@ class ResidentBookingTest extends TestCase
         $this->channel($kost);
 
         $this->identity($resident, $kost);
-        $this->actingAs($resident)->post("/resident/book/{$kost->id}/room", ['room_id' => $room->id]);
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/services", []);
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/period", [
             'duration_months' => 1,
@@ -246,9 +218,8 @@ class ResidentBookingTest extends TestCase
             'fields' => [
                 $field->id => UploadedFile::fake()->image('ktp.jpg'),
             ],
-        ])->assertRedirect("/resident/book/{$kost->id}/room");
+        ])->assertRedirect("/resident/book/{$kost->id}/services");
 
-        $this->actingAs($resident)->post("/resident/book/{$kost->id}/room", ['room_id' => $room->id]);
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/services", []);
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/period", [
             'duration_months' => 1,
@@ -280,10 +251,9 @@ class ResidentBookingTest extends TestCase
         $channel = $this->channel($kost);
 
         $this->identity($resident, $kost);
-        $this->actingAs($resident)->post("/resident/book/{$kost->id}/room", ['room_id' => 999999])
-            ->assertSessionHasErrors('room_id');
-
-        $this->actingAs($resident)->post("/resident/book/{$kost->id}/room", ['room_id' => $room->id]);
+        $this->actingAs($resident)->get("/resident/book/{$kost->id}?room=999999")
+            ->assertRedirect(route('public.kosts.show', $kost).'#rooms');
+        $this->identity($resident, $kost);
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/services", []);
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/period", [
             'duration_months' => 1,
@@ -295,9 +265,90 @@ class ResidentBookingTest extends TestCase
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/confirm")->assertRedirectContains('/resident/invoices/');
 
         $second = $this->residentUser(['email' => 'kedua@example.test']);
-        $this->identity($second, $kost);
-        $this->actingAs($second)->post("/resident/book/{$kost->id}/room", ['room_id' => $room->id])
-            ->assertSessionHasErrors('room_id');
+        $this->actingAs($second)->get("/resident/book/{$kost->id}?room={$room->id}")
+            ->assertRedirect(route('public.kosts.show', $kost).'#rooms');
+    }
+
+    public function test_identity_without_room_returns_to_public_room_list(): void
+    {
+        $resident = $this->residentUser();
+        $kost = $this->kost();
+
+        $this->actingAs($resident)
+            ->get("/resident/book/{$kost->id}")
+            ->assertRedirect(route('public.kosts.show', $kost).'#rooms')
+            ->assertSessionHas('warning', 'Pilih kamar dulu sebelum mengisi formulir.');
+    }
+
+    public function test_identity_uses_query_room_and_shows_selected_room_summary(): void
+    {
+        $resident = $this->residentUser();
+        $kost = $this->kost();
+        $room = $this->room($kost, ['code' => 'A1-1', 'name' => 'Kamar depan']);
+
+        $this->actingAs($resident)
+            ->get(route('resident.book.identity', ['kost' => $kost, 'room' => $room->id]))
+            ->assertOk()
+            ->assertSee('Kamar depan')
+            ->assertSee('A1-1')
+            ->assertSee('Rp750.000')
+            ->assertSee('name="room_id"', false)
+            ->assertSee('Ganti kamar')
+            ->assertSee('booking-selected-room', false)
+            ->assertSeeInOrder(['Identitas', 'Layanan', 'Durasi', 'Tinjau', 'Bayar'])
+            ->assertDontSee('step-label">Kamar', false);
+    }
+
+    public function test_identity_rejects_unavailable_foreign_and_malformed_rooms(): void
+    {
+        $resident = $this->residentUser();
+        $kost = $this->kost();
+        $occupied = $this->room($kost, ['status' => 'occupied']);
+        $foreign = $this->room($this->kost(['name' => 'Kos Lain']));
+
+        foreach (["room={$occupied->id}", "room={$foreign->id}", "room[]={$occupied->id}"] as $query) {
+            $this->actingAs($resident)
+                ->get("/resident/book/{$kost->id}?{$query}")
+                ->assertRedirect(route('public.kosts.show', $kost).'#rooms')
+                ->assertSessionHas('warning', 'Kamar yang dipilih sudah tidak tersedia.');
+        }
+    }
+
+    public function test_changing_room_clears_later_choices(): void
+    {
+        $resident = $this->residentUser();
+        $kost = $this->kost();
+        $oldRoom = $this->room($kost, ['code' => 'A1-1']);
+        $newRoom = $this->room($kost, ['code' => 'A1-2']);
+
+        $this->actingAs($resident)
+            ->withSession(['booking' => [
+                'kost_id' => $kost->id,
+                'room_id' => $oldRoom->id,
+                'service_ids' => [1],
+                'duration_months' => 3,
+                'pay_mode' => 'upfront',
+                'payment_channel_id' => 1,
+            ]])
+            ->get("/resident/book/{$kost->id}?room={$newRoom->id}")
+            ->assertOk();
+
+        $draft = session('booking');
+        $this->assertSame($newRoom->id, $draft['room_id']);
+        $this->assertArrayNotHasKey('service_ids', $draft);
+        $this->assertArrayNotHasKey('duration_months', $draft);
+        $this->assertArrayNotHasKey('pay_mode', $draft);
+        $this->assertArrayNotHasKey('payment_channel_id', $draft);
+    }
+
+    public function test_legacy_room_page_redirects_to_public_room_list(): void
+    {
+        $resident = $this->residentUser();
+        $kost = $this->kost();
+
+        $this->actingAs($resident)
+            ->get("/resident/book/{$kost->id}/room")
+            ->assertRedirect(route('public.kosts.show', $kost).'#rooms');
     }
 
     public function test_hidden_kost_cannot_be_booked(): void
@@ -452,18 +503,13 @@ class ResidentBookingTest extends TestCase
             'type' => 'text',
         ]);
 
-        $this->actingAs($resident)->get("/resident/book/{$kost->id}")
+        $this->actingAs($resident)->get("/resident/book/{$kost->id}?room={$room->id}")
             ->assertOk()
             ->assertSee('Formulir Pemesanan Kamar')
             ->assertSee('booking-crumbs', false)
             ->assertSee('NIK');
 
         $this->identity($resident, $kost, ['fields' => [$kost->fieldDefinitions()->first()->id => '3171000000000001']]);
-
-        $this->actingAs($resident)->get("/resident/book/{$kost->id}/room")
-            ->assertOk()->assertSee('A1-1');
-
-        $this->actingAs($resident)->post("/resident/book/{$kost->id}/room", ['room_id' => $room->id]);
 
         $this->actingAs($resident)->get("/resident/book/{$kost->id}/services")
             ->assertOk()

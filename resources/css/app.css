@@ -3663,6 +3663,39 @@ details[open] .landing-faq-icon {
     margin-top: 18px;
 }
 
+.booking-selected-room {
+    align-items: center;
+    background: var(--panel-hover);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding: 16px;
+}
+
+.booking-selected-room > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    align-items: baseline;
+}
+
+.booking-selected-room .section-kicker {
+    flex-basis: 100%;
+}
+
+.booking-selected-room strong {
+    color: var(--accent-11);
+    font-family: var(--font-mono);
+}
+
+.booking-selected-room span:not(.section-kicker) {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
 .booking-field {
     min-width: 0;
 }
@@ -3671,10 +3704,6 @@ details[open] .landing-faq-icon {
 .booking-field:has(textarea),
 .booking-field:nth-child(1) {
     grid-column: 1 / -1;
-}
-
-.booking-room-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .booking-actions {
@@ -4124,9 +4153,13 @@ details[open] .landing-faq-icon {
     }
 
     .booking-fields-grid,
-    .booking-period-fields,
-    .booking-room-grid {
+    .booking-period-fields {
     grid-template-columns: minmax(0, 1fr);
+    }
+
+    .booking-selected-room {
+        align-items: stretch;
+        flex-direction: column;
     }
 
     .booking-field:has(input[type='file']),

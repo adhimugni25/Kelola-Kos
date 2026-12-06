@@ -156,7 +156,6 @@ Route::middleware(['auth', 'role:resident'])
         Route::get('/book/{kost}', [BookingController::class, 'identity'])->name('book.identity');
         Route::post('/book/{kost}/identity', [BookingController::class, 'storeIdentity'])->name('book.identity.store');
         Route::get('/book/{kost}/room', [BookingController::class, 'room'])->name('book.room');
-        Route::post('/book/{kost}/room', [BookingController::class, 'storeRoom'])->name('book.room.store');
         Route::get('/book/{kost}/services', [BookingController::class, 'services'])->name('book.services');
         Route::post('/book/{kost}/services', [BookingController::class, 'storeServices'])->name('book.services.store');
         Route::get('/book/{kost}/period', [BookingController::class, 'period'])->name('book.period');

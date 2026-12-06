@@ -1,6 +1,6 @@
 <x-layout :title="'Pesan ' . $kost->name">
     <div class="page booking-page">
-        @include('resident.booking.header', ['current' => 0])
+        @include('resident.booking.header', ['current' => 0, 'room' => $room])
 
         @if ($errors->any())
             <p class="status booking-alert" role="alert">{{ $errors->first() }}</p>
@@ -8,6 +8,19 @@
 
         <form class="booking-form" method="POST" action="{{ route('resident.book.identity.store', $kost) }}" enctype="multipart/form-data">
             @csrf
+            <input type="hidden" name="room_id" value="{{ $room->id }}">
+
+            <section class="glass booking-selected-room" aria-label="Kamar yang dipilih">
+                <div>
+                    <span class="section-kicker">Kamar yang dipilih</span>
+                    <strong>{{ $room->code }}</strong>
+                    @if ($room->name)
+                        <span>{{ $room->name }}</span>
+                    @endif
+                    <span>Rp{{ number_format($room->price_monthly, 0, ',', '.') }} / bulan</span>
+                </div>
+                <a href="{{ route('public.kosts.show', $kost) }}#rooms" class="btn btn-secondary btn-sm">Ganti kamar</a>
+            </section>
             <section class="glass booking-panel" aria-labelledby="identity-title">
                 <h2 class="booking-panel-title" id="identity-title">Data identitas penghuni</h2>
                 <p class="booking-panel-note">Isi data sesuai dokumen identitas. Data ini digunakan untuk administrasi sewa.</p>

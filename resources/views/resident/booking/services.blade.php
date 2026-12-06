@@ -1,6 +1,6 @@
 <x-layout :title="'Layanan tambahan ' . $kost->name">
     <div class="page booking-page">
-        @include('resident.booking.header', ['current' => 2, 'room' => $room])
+        @include('resident.booking.header', ['current' => 1, 'room' => $room])
 
         @if ($errors->any())
             <p class="status booking-alert" role="alert">{{ $errors->first() }}</p>
@@ -64,7 +64,7 @@
             </section>
 
             <div class="booking-actions booking-actions-between">
-                <a href="{{ route('resident.book.room', $kost) }}" class="btn btn-secondary">Kembali</a>
+                <a href="{{ route('resident.book.identity', ['kost' => $kost, 'room' => $room->id]) }}" class="btn btn-secondary">Kembali</a>
                 <button type="submit" class="btn btn-primary">Lanjut atur durasi</button>
             </div>
         </form>

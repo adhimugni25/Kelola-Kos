@@ -25,7 +25,7 @@ use Illuminate\View\View;
 
 class BookingController extends Controller
 {
-    public function identity(Kost $kost): View|RedirectResponse
+    public function identity(Request $request, Kost $kost): View|RedirectResponse
     {
         $this->ensurePublic($kost);
 
@@ -38,9 +38,36 @@ class BookingController extends Controller
         }
 
         $draft = $this->draft($kost);
+        $roomId = $request->query('room');
+
+        if ($request->has('room')) {
+            $room = $this->availableRoom($kost, $roomId);
+
+            if (! $room) {
+                $this->clearRoomSelection($kost);
+
+                return $this->redirectToRoomList($kost, 'Kamar yang dipilih sudah tidak tersedia.');
+            }
+        } else {
+            if (empty($draft['room_id'])) {
+                return $this->redirectToRoomList($kost, 'Pilih kamar dulu sebelum mengisi formulir.');
+            }
+
+            $room = $this->availableRoom($kost, $draft['room_id']);
+
+            if (! $room) {
+                $this->clearRoomSelection($kost);
+
+                return $this->redirectToRoomList($kost, 'Kamar yang dipilih sudah tidak tersedia.');
+            }
+        }
+
+        $draft = $this->selectRoom($draft, $room);
+        $this->saveDraft($kost, $draft);
 
         return view('resident.booking.identity', [
             'kost' => $kost,
+            'room' => $room,
             'fields' => $kost->fieldDefinitions()->orderBy('label')->get(),
             'identity' => $draft['identity'] ?? [
                 'full_name' => $resident?->full_name ?? auth()->user()->name,
@@ -55,13 +82,25 @@ class BookingController extends Controller
     {
         $this->ensurePublic($kost);
 
+        $room = $this->availableRoom($kost, $request->input('room_id'));
+
+        if (! $room) {
+            $this->clearRoomSelection($kost);
+
+            return $this->redirectToRoomList($kost, $request->has('room_id')
+                ? 'Kamar yang dipilih sudah tidak tersedia.'
+                : 'Pilih kamar dulu sebelum mengisi formulir.');
+        }
+
+        $draft = $this->selectRoom($this->draft($kost), $room);
+        $this->saveDraft($kost, $draft);
+
         $identity = $request->validate([
             'full_name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:30'],
             'email' => ['required', 'string', 'email', 'max:255'],
         ]);
 
-        $draft = $this->draft($kost);
         $savedFields = $draft['identity']['fields'] ?? [];
         $identity['fields'] = [];
 
@@ -114,56 +153,14 @@ class BookingController extends Controller
         $draft['identity'] = $identity;
         $this->saveDraft($kost, $draft);
 
-        return redirect()->route('resident.book.room', $kost);
-    }
-
-    public function room(Kost $kost): View|RedirectResponse
-    {
-        $this->ensurePublic($kost);
-
-        $draft = $this->draft($kost);
-
-        if (empty($draft['identity'])) {
-            return redirect()->route('resident.book.identity', $kost);
-        }
-
-        return view('resident.booking.room', [
-            'kost' => $kost,
-            'rooms' => $kost->rooms()
-                ->where('status', RoomStatus::Available->value)
-                ->with('facilities')
-                ->orderBy('code')
-                ->get(),
-            'selectedRoomId' => $draft['room_id'] ?? null,
-        ]);
-    }
-
-    public function storeRoom(Request $request, Kost $kost): RedirectResponse
-    {
-        $this->ensurePublic($kost);
-
-        $draft = $this->draft($kost);
-
-        if (empty($draft['identity'])) {
-            return redirect()->route('resident.book.identity', $kost);
-        }
-
-        $data = $request->validate([
-            'room_id' => [
-                'required',
-                'integer',
-                Rule::exists('rooms', 'id')->where(
-                    fn ($query) => $query
-                        ->where('kost_id', $kost->id)
-                        ->where('status', RoomStatus::Available->value),
-                ),
-            ],
-        ]);
-
-        $draft['room_id'] = (int) $data['room_id'];
-        $this->saveDraft($kost, $draft);
-
         return redirect()->route('resident.book.services', $kost);
+    }
+
+    public function room(Kost $kost): RedirectResponse
+    {
+        $this->ensurePublic($kost);
+
+        return redirect()->to(route('public.kosts.show', $kost).'#rooms');
     }
 
     public function services(Kost $kost): View|RedirectResponse
@@ -172,8 +169,10 @@ class BookingController extends Controller
 
         $draft = $this->draft($kost);
 
-        if (empty($draft['room_id'])) {
-            return redirect()->route('resident.book.room', $kost);
+        $room = $this->roomGuard($kost, $draft);
+
+        if ($room instanceof RedirectResponse) {
+            return $room;
         }
 
         return view('resident.booking.services', array_merge([
@@ -192,8 +191,10 @@ class BookingController extends Controller
 
         $draft = $this->draft($kost);
 
-        if (empty($draft['room_id'])) {
-            return redirect()->route('resident.book.room', $kost);
+        $room = $this->roomGuard($kost, $draft);
+
+        if ($room instanceof RedirectResponse) {
+            return $room;
         }
 
         $data = $request->validate([
@@ -220,6 +221,12 @@ class BookingController extends Controller
 
         $draft = $this->draft($kost);
 
+        $room = $this->roomGuard($kost, $draft);
+
+        if ($room instanceof RedirectResponse) {
+            return $room;
+        }
+
         if (! array_key_exists('service_ids', $draft)) {
             return redirect()->route('resident.book.services', $kost);
         }
@@ -236,6 +243,12 @@ class BookingController extends Controller
         $this->ensurePublic($kost);
 
         $draft = $this->draft($kost);
+
+        $room = $this->roomGuard($kost, $draft);
+
+        if ($room instanceof RedirectResponse) {
+            return $room;
+        }
 
         if (! array_key_exists('service_ids', $draft)) {
             return redirect()->route('resident.book.services', $kost);
@@ -259,11 +272,16 @@ class BookingController extends Controller
 
         $draft = $this->draft($kost);
 
+        $room = $this->roomGuard($kost, $draft);
+
+        if ($room instanceof RedirectResponse) {
+            return $room;
+        }
+
         if (empty($draft['duration_months']) || empty($draft['pay_mode'])) {
             return redirect()->route('resident.book.period', $kost);
         }
 
-        $room = Room::query()->where('kost_id', $kost->id)->findOrFail($draft['room_id']);
         $services = $kost->personalServices()
             ->whereIn('id', $draft['service_ids'] ?? [])
             ->where('is_active', true)
@@ -292,6 +310,12 @@ class BookingController extends Controller
         $this->ensurePublic($kost);
         $draft = $this->draft($kost);
 
+        $room = $this->roomGuard($kost, $draft);
+
+        if ($room instanceof RedirectResponse) {
+            return $room;
+        }
+
         if (empty($draft['duration_months']) || empty($draft['pay_mode'])) {
             return redirect()->route('resident.book.period', $kost);
         }
@@ -304,7 +328,6 @@ class BookingController extends Controller
             ->get()
             ->groupBy(fn (PaymentChannel $channel) => $channel->type->value);
 
-        $room = Room::query()->where('kost_id', $kost->id)->findOrFail($draft['room_id']);
         $services = $kost->personalServices()
             ->whereIn('id', $draft['service_ids'] ?? [])
             ->where('is_active', true)
@@ -324,6 +347,12 @@ class BookingController extends Controller
     {
         $this->ensurePublic($kost);
         $draft = $this->draft($kost);
+
+        $room = $this->roomGuard($kost, $draft);
+
+        if ($room instanceof RedirectResponse) {
+            return $room;
+        }
 
         if (empty($draft['duration_months']) || empty($draft['pay_mode'])) {
             return redirect()->route('resident.book.period', $kost);
@@ -360,7 +389,6 @@ class BookingController extends Controller
             ->active()
             ->firstOrFail();
 
-        $room = Room::query()->where('kost_id', $kost->id)->findOrFail($draft['room_id']);
         $services = $kost->personalServices()
             ->whereIn('id', $draft['service_ids'] ?? [])
             ->where('is_active', true)
@@ -381,7 +409,13 @@ class BookingController extends Controller
 
         $draft = $this->draft($kost);
 
-        if (empty($draft['identity']) || empty($draft['room_id']) || empty($draft['duration_months'])) {
+        $room = $this->roomGuard($kost, $draft);
+
+        if ($room instanceof RedirectResponse) {
+            return $room;
+        }
+
+        if (empty($draft['identity']) || empty($draft['duration_months'])) {
             return redirect()->route('resident.book.identity', $kost);
         }
 
@@ -510,6 +544,70 @@ class BookingController extends Controller
     private function ensurePublic(Kost $kost): void
     {
         abort_unless($kost->is_public, 404);
+    }
+
+    private function availableRoom(Kost $kost, mixed $roomId): ?Room
+    {
+        if (! is_int($roomId) && ! is_string($roomId)) {
+            return null;
+        }
+
+        if (! ctype_digit((string) $roomId)) {
+            return null;
+        }
+
+        return $kost->rooms()
+            ->where('status', RoomStatus::Available->value)
+            ->find((int) $roomId);
+    }
+
+    /**
+     * @param  array<string, mixed>  $draft
+     * @return array<string, mixed>
+     */
+    private function selectRoom(array $draft, Room $room): array
+    {
+        if (($draft['room_id'] ?? null) !== $room->id) {
+            unset($draft['service_ids'], $draft['duration_months'], $draft['pay_mode'], $draft['payment_channel_id']);
+        }
+
+        $draft['room_id'] = $room->id;
+
+        return $draft;
+    }
+
+    private function clearRoomSelection(Kost $kost): void
+    {
+        $draft = $this->draft($kost);
+        unset($draft['room_id'], $draft['service_ids'], $draft['duration_months'], $draft['pay_mode'], $draft['payment_channel_id']);
+        $this->saveDraft($kost, $draft);
+    }
+
+    private function redirectToRoomList(Kost $kost, string $message): RedirectResponse
+    {
+        return redirect()
+            ->to(route('public.kosts.show', $kost).'#rooms')
+            ->with('warning', $message);
+    }
+
+    /**
+     * @param  array<string, mixed>  $draft
+     */
+    private function roomGuard(Kost $kost, array $draft): Room|RedirectResponse
+    {
+        if (empty($draft['room_id'])) {
+            return $this->redirectToRoomList($kost, 'Pilih kamar dulu sebelum mengisi formulir.');
+        }
+
+        $room = $this->availableRoom($kost, $draft['room_id']);
+
+        if (! $room) {
+            $this->clearRoomSelection($kost);
+
+            return $this->redirectToRoomList($kost, 'Kamar ini baru saja diambil. Pilih kamar lain.');
+        }
+
+        return $room;
     }
 
     private function residentFor(Kost $kost): ?Resident

@@ -1,5 +1,5 @@
 @php
-    $steps = ['Identitas', 'Kamar', 'Layanan', 'Durasi', 'Tinjau', 'Bayar'];
+    $steps = ['Identitas', 'Layanan', 'Durasi', 'Tinjau', 'Bayar'];
     $current = $current ?? 0;
 @endphp
 

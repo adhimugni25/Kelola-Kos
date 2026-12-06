@@ -1,6 +1,6 @@
 <x-layout :title="'Tinjau pesanan — ' . $kost->name">
     <div class="page booking-page">
-        @include('resident.booking.header', ['current' => 4, 'room' => $room])
+        @include('resident.booking.header', ['current' => 3, 'room' => $room])
 
         <section class="glass booking-panel booking-review-panel" aria-labelledby="review-title">
             <h2 class="booking-panel-title" id="review-title">Periksa data pemesanan</h2>

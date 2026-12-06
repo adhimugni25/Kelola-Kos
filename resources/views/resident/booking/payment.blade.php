@@ -1,6 +1,6 @@
 <x-layout :title="'Pembayaran — ' . $kost->name">
     <div class="page booking-page">
-        @include('resident.booking.header', ['current' => 5, 'room' => $room])
+        @include('resident.booking.header', ['current' => 4, 'room' => $room])
 
         @if ($errors->any())
             <p class="status booking-alert" role="alert">{{ $errors->first() }}</p>
