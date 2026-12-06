@@ -164,9 +164,9 @@ class InvoicePaymentTest extends TestCase
             'full_name' => $resident->name,
             'phone' => '08123456789',
             'email' => $resident->email,
-        ])->assertRedirect("/resident/book/{$kost->id}/room");
+            'room_id' => $room->id,
+        ])->assertRedirect("/resident/book/{$kost->id}/services");
 
-        $this->actingAs($resident)->post("/resident/book/{$kost->id}/room", ['room_id' => $room->id]);
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/services", ['services' => [$service->id]]);
         $this->actingAs($resident)->post("/resident/book/{$kost->id}/period", [
             'duration_months' => 2,
