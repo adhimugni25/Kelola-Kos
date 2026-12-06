@@ -1199,6 +1199,7 @@ body {
 .section-kicker,
 .kost-panel-kicker {
     color: var(--accent-11);
+    display: block;
     font-size: 12px;
     font-weight: 700;
     letter-spacing: .015em;
@@ -1324,6 +1325,10 @@ body {
     margin: 0;
 }
 
+.kost-section-heading .section-kicker {
+    margin-bottom: 4px;
+}
+
 .kost-section-heading > .note,
 .kost-section-heading > div > .note {
     margin: 0;
@@ -1374,28 +1379,41 @@ body {
     gap: 12px;
     height: 100%;
     justify-content: space-between;
-    padding: 0 16px;
+    padding: 0 18px;
     width: 100%;
+}
+
+.kost-room-plate-body {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.kost-room-plate-caption {
+    color: var(--accent-11);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .16em;
+    opacity: .7;
+    text-transform: uppercase;
 }
 
 .kost-room-plate-code {
     color: var(--accent-11);
     font-family: var(--font-mono);
-    font-size: clamp(24px, 3.4vw, 32px);
+    font-size: clamp(24px, 3vw, 30px);
     font-weight: 700;
     letter-spacing: -.04em;
     line-height: 1;
     overflow-wrap: anywhere;
 }
 
-.kost-room-plate-note {
+.kost-room-plate-icon {
     color: var(--accent-11);
+    display: inline-flex;
     flex: none;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: .08em;
-    opacity: .75;
-    text-transform: uppercase;
+    opacity: .45;
 }
 
 .kost-room-card-body {
@@ -1562,15 +1580,6 @@ body {
 
 .kost-empty-state p {
     margin: 6px 0 0;
-}
-
-.kost-empty-line {
-    border: 1px dashed var(--line);
-    border-radius: 12px;
-    color: var(--text-muted);
-    font-size: 13px;
-    margin: 0;
-    padding: 16px 18px;
 }
 
 .kost-facilities-grid {
@@ -1740,18 +1749,26 @@ body {
     .kost-quick-facts {
         align-items: stretch;
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .kost-quick-facts span {
-        font-size: 11px;
-        padding: 0 8px;
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        padding: 7px 0;
+    }
+
+    .kost-quick-facts span:first-child {
+        border-top: 0;
+        padding-top: 0;
     }
 
     .kost-quick-facts strong {
-        display: block;
-        font-size: 16px;
-        margin: 0 0 3px;
+        display: inline;
+        font-size: 15px;
+        margin: 0 4px 0 0;
     }
 
     .kost-room-card-heading {

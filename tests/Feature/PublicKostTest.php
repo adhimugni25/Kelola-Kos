@@ -123,6 +123,25 @@ class PublicKostTest extends TestCase
             ->assertSee(route('login'), false);
     }
 
+    public function test_public_kost_detail_hides_sections_without_data_and_shows_summary_facts(): void
+    {
+        $kost = $this->kost();
+        Room::create([
+            'kost_id' => $kost->id,
+            'code' => 'B1',
+            'price_monthly' => 500000,
+            'status' => 'available',
+        ]);
+
+        $this->get(route('public.kosts.show', $kost))
+            ->assertOk()
+            ->assertSee('<strong>1</strong> kamar tersedia', false)
+            ->assertSee('<strong>Rp500.000</strong>/bulan', false)
+            ->assertDontSee('id="facilities"', false)
+            ->assertDontSee('id="services"', false)
+            ->assertDontSee('class="kost-section-nav"', false);
+    }
+
     public function test_hidden_kost_detail_is_not_found_by_url(): void
     {
         $this->kost([
