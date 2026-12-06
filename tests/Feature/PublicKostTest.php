@@ -240,12 +240,12 @@ class PublicKostTest extends TestCase
         $this->get(route('public.kosts.show', $kost).'?q=Mawar')
             ->assertOk()
             ->assertSee('A1')
-            ->assertDontSee('B1');
+            ->assertDontSee('>Melati</h3>', false);
 
         $this->get(route('public.kosts.show', $kost).'?facility=Kipas')
             ->assertOk()
             ->assertSee('B1')
-            ->assertDontSee('A1');
+            ->assertDontSee('>Mawar</h3>', false);
 
         $this->get(route('public.kosts.show', $kost).'?sort=price_asc')
             ->assertSeeInOrder(['B1', 'A1']);
