@@ -276,6 +276,46 @@ class ManageKostTest extends TestCase
         $this->assertSame(1, Room::where('kost_id', $kost->id)->count());
     }
 
+    public function test_bulk_room_creation_allows_rooms_without_images(): void
+    {
+        $manager = $this->manager();
+        $kost = $this->kost($manager);
+
+        $this->actingAs($manager)->post(route('manage.kosts.rooms.bulk-store', $kost), [
+            'groups' => [[
+                'code_first' => 'C001',
+                'code_last' => 'C002',
+                'price_monthly' => 700000,
+                'status' => 'available',
+                'facilities' => '',
+            ]],
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('rooms', ['kost_id' => $kost->id, 'code' => 'C001', 'image_path' => null]);
+        $this->assertDatabaseHas('rooms', ['kost_id' => $kost->id, 'code' => 'C002', 'image_path' => null]);
+    }
+
+    public function test_bulk_room_creation_skips_unmatched_images_and_creates_rooms(): void
+    {
+        Storage::fake('local');
+        $manager = $this->manager();
+        $kost = $this->kost($manager);
+
+        $this->actingAs($manager)->post(route('manage.kosts.rooms.bulk-store', $kost), [
+            'groups' => [[
+                'code_first' => 'D001',
+                'code_last' => 'D002',
+                'price_monthly' => 700000,
+                'status' => 'available',
+                'facilities' => '',
+            ]],
+            'images' => [UploadedFile::fake()->image('not-a-room.jpg')],
+        ])->assertRedirect()->assertSessionHas('warning');
+
+        $this->assertDatabaseHas('rooms', ['kost_id' => $kost->id, 'code' => 'D001', 'image_path' => null]);
+        $this->assertDatabaseHas('rooms', ['kost_id' => $kost->id, 'code' => 'D002', 'image_path' => null]);
+    }
+
     public function test_bulk_room_creation_rejects_more_than_three_hundred_rooms(): void
     {
         $manager = $this->manager();

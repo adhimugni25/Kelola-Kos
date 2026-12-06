@@ -14,7 +14,7 @@
 
             <form method="POST" action="{{ route('manage.kosts.rooms.bulk-store', $kost) }}" enctype="multipart/form-data" class="bulk-room-form">
                 @csrf
-                <div class="bulk-intro"><strong>Mulai dari dua kode.</strong> Isi kode kamar pertama dan terakhir dalam kelompok. Sistem membuat nomor di antaranya secara otomatis. Contoh: <code>1A</code> sampai <code>3A</code> menjadi 1A, 2A, 3A; <code>BA01</code> sampai <code>BA03</code> menjadi BA01, BA02, BA03. Maksimal 300 kamar per proses.</div>
+                <div class="bulk-intro"><strong>Mulai dari dua kode.</strong> Isi kode kamar pertama dan terakhir dalam kelompok. Sistem membuat nomor di antaranya secara otomatis. Contoh: <code>1A</code> sampai <code>3A</code> menjadi 1A, 2A, 3A; <code>BA01</code> sampai <code>BA03</code> menjadi BA01, BA02, BA03. Foto bersifat opsional; jika diunggah, foto hanya dipasangkan bila nama file sama dengan kode kamar. Maksimal 300 kamar per proses.</div>
                 <div id="room-groups" class="room-groups">
                     <fieldset class="room-group glass">
                         <legend>Kelompok kamar 1</legend>
@@ -28,8 +28,8 @@
                 <div id="room-code-preview" class="room-code-preview" aria-live="polite">Contoh kode yang akan dibuat: A001, A002, A003, …, A010</div>
                 <button type="button" class="btn" id="add-room-group">Tambah kelompok</button>
 
-                <label class="bulk-images">Foto kamar (pilih semua file sekaligus)
-                    <input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple required>
+                <label class="bulk-images">Foto kamar (opsional, pilih semua file sekaligus)
+                    <input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple>
                 </label>
                 <p id="image-preview" aria-live="polite">Belum ada foto dipilih.</p>
                 <button type="submit" class="btn btn-primary">Validasi dan buat kamar</button>

@@ -24,6 +24,10 @@
             <p class="status">{{ session('status') }}</p>
         @endif
 
+        @if (session('warning'))
+            <p class="status" role="status" style="border-color: var(--danger); color: var(--danger);">{{ session('warning') }}</p>
+        @endif
+
         @if ($errors->any())
             <p class="status" style="border-color: var(--danger); color: var(--danger);">{{ $errors->first() }}</p>
         @endif

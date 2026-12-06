@@ -95,18 +95,16 @@ class RoomController extends Controller
             throw ValidationException::withMessages(['groups' => 'Kode kamar sudah digunakan: '.implode(', ', $existingCodes).'.']);
         }
 
+        $unmatchedImages = [];
         foreach ($validated['images'] ?? [] as $image) {
             $code = pathinfo($image->getClientOriginalName(), PATHINFO_FILENAME);
             if (! isset($rooms[$code]) || $rooms[$code]['image'] !== null) {
-                throw ValidationException::withMessages(['images' => "Foto {$image->getClientOriginalName()} tidak memiliki pasangan kode kamar yang unik."]);
+                $unmatchedImages[] = $image->getClientOriginalName();
+
+                continue;
             }
 
             $rooms[$code]['image'] = $image;
-        }
-
-        $missingCodes = array_keys(array_filter($rooms, fn (array $room): bool => $room['image'] === null));
-        if ($missingCodes !== []) {
-            throw ValidationException::withMessages(['images' => 'Foto belum tersedia untuk kamar: '.implode(', ', $missingCodes).'.']);
         }
 
         $storedPaths = [];
@@ -114,8 +112,10 @@ class RoomController extends Controller
             DB::transaction(function () use ($kost, $rooms, &$storedPaths): void {
                 foreach ($rooms as $code => $roomData) {
                     $group = $roomData['group'];
-                    $imagePath = $roomData['image']->store('room-images/'.$kost->id, 'local');
-                    $storedPaths[] = $imagePath;
+                    $imagePath = $roomData['image']?->store('room-images/'.$kost->id, 'local');
+                    if ($imagePath !== null) {
+                        $storedPaths[] = $imagePath;
+                    }
                     $room = $kost->rooms()->create([
                         'code' => $code,
                         'price_monthly' => $group['price_monthly'],
@@ -130,7 +130,14 @@ class RoomController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('manage.kosts.rooms.index', $kost)->with('status', count($rooms).' kamar berhasil ditambahkan.');
+        $redirect = redirect()->route('manage.kosts.rooms.index', $kost)
+            ->with('status', count($rooms).' kamar berhasil ditambahkan.');
+
+        if ($unmatchedImages !== []) {
+            $redirect->with('warning', 'Foto dilewati karena nama file tidak cocok dengan kode kamar: '.implode(', ', $unmatchedImages).'.');
+        }
+
+        return $redirect;
     }
 
     public function store(Request $request, Kost $kost): RedirectResponse
