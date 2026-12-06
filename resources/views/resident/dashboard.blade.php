@@ -123,7 +123,7 @@
                         <h3 class="panel-title" id="leases-title-{{ $profile->id }}">Sewa</h3>
                         <p class="panel-subtitle">Kamar dan periode sewa yang tercatat.</p>
                     </div>
-                    <a href="{{ route('resident.book.identity', $profile->kost) }}" class="nav-link">Pesan kamar</a>
+                    <a href="{{ route('public.kosts.show', $profile->kost) }}#rooms" class="nav-link">Pesan kamar</a>
                 </div>
 
                 @if ($profile->leases->isEmpty())
@@ -131,7 +131,7 @@
                         <strong>Belum ada sewa</strong>
                         Pilih kamar yang tersedia untuk memulai sewa pertamamu.
                         <div style="margin-top:10px;">
-                            <a href="{{ route('resident.book.identity', $profile->kost) }}" class="btn btn-primary btn-sm">Pesan kamar</a>
+                            <a href="{{ route('public.kosts.show', $profile->kost) }}#rooms" class="btn btn-primary btn-sm">Pesan kamar</a>
                         </div>
                     </div>
                 @else

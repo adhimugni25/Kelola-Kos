@@ -43,6 +43,50 @@ class AuthTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    public function test_registration_returns_to_intended_room_booking_page(): void
+    {
+        $this->withSession(['url.intended' => '/resident/book/9?room=42'])
+            ->post('/register', [
+                'name' => 'Budi',
+                'email' => 'budi@example.test',
+                'password' => 'RahasiaKuat123',
+                'password_confirmation' => 'RahasiaKuat123',
+            ])
+            ->assertRedirect('/resident/book/9?room=42');
+    }
+
+    public function test_resident_login_keeps_intended_room_booking_page(): void
+    {
+        User::factory()->create([
+            'email' => 'penghuni@example.test',
+            'password' => 'RahasiaKuat123',
+            'role' => UserRole::Resident,
+        ]);
+
+        $this->withSession(['url.intended' => '/resident/book/9?room=42'])
+            ->post('/login', [
+                'email' => 'penghuni@example.test',
+                'password' => 'RahasiaKuat123',
+            ])
+            ->assertRedirect('/resident/book/9?room=42');
+    }
+
+    public function test_non_resident_login_ignores_resident_intended_url(): void
+    {
+        User::factory()->create([
+            'email' => 'pengelola@example.test',
+            'password' => 'RahasiaKuat123',
+            'role' => UserRole::Manager,
+        ]);
+
+        $this->withSession(['url.intended' => '/resident/book/9?room=42'])
+            ->post('/login', [
+                'email' => 'pengelola@example.test',
+                'password' => 'RahasiaKuat123',
+            ])
+            ->assertRedirect('/manage');
+    }
+
     public function test_weak_password_is_rejected(): void
     {
         $response = $this->post('/register', [

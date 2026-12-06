@@ -351,6 +351,25 @@ class ResidentBookingTest extends TestCase
             ->assertRedirect(route('public.kosts.show', $kost).'#rooms');
     }
 
+    public function test_resident_dashboard_links_to_public_room_list(): void
+    {
+        $resident = $this->residentUser();
+        $kost = $this->kost();
+
+        Resident::create([
+            'kost_id' => $kost->id,
+            'user_id' => $resident->id,
+            'full_name' => $resident->name,
+            'phone' => '08123456789',
+            'email' => $resident->email,
+        ]);
+
+        $this->actingAs($resident)
+            ->get('/resident')
+            ->assertOk()
+            ->assertSee(route('public.kosts.show', $kost).'#rooms', false);
+    }
+
     public function test_hidden_kost_cannot_be_booked(): void
     {
         $resident = $this->residentUser();
