@@ -181,4 +181,132 @@ class PublicKostTest extends TestCase
             ->assertSee("localStorage.getItem('theme')", false)
             ->assertSee('prefers-color-scheme');
     }
+
+    public function test_public_room_list_shows_nine_cards_per_page(): void
+    {
+        $kost = $this->kost();
+
+        foreach (range(1, 11) as $number) {
+            Room::create([
+                'kost_id' => $kost->id,
+                'code' => 'R'.str_pad((string) $number, 2, '0', STR_PAD_LEFT),
+                'price_monthly' => 500000 + ($number * 10000),
+                'status' => 'available',
+            ]);
+        }
+
+        $first = $this->get(route('public.kosts.show', $kost));
+
+        $first->assertOk()
+            ->assertSee('Menampilkan 1–9 dari 11 kamar')
+            ->assertSee('R01')
+            ->assertDontSee('R10');
+
+        $this->assertSame(9, substr_count($first->getContent(), 'class="glass kost-room-card"'));
+
+        $second = $this->get(route('public.kosts.show', $kost).'?page=2');
+
+        $second->assertOk()
+            ->assertSee('Menampilkan 10–11 dari 11 kamar')
+            ->assertSee('R10')
+            ->assertSee('R11')
+            ->assertDontSee('R01');
+
+        $this->assertSame(2, substr_count($second->getContent(), 'class="glass kost-room-card"'));
+    }
+
+    public function test_public_room_list_filters_searches_sorts_and_keeps_query_string(): void
+    {
+        $kost = $this->kost();
+
+        $mawar = Room::create([
+            'kost_id' => $kost->id,
+            'code' => 'A1',
+            'name' => 'Mawar',
+            'price_monthly' => 900000,
+            'status' => 'available',
+        ]);
+        $mawar->facilities()->create(['name' => 'AC']);
+
+        $melati = Room::create([
+            'kost_id' => $kost->id,
+            'code' => 'B1',
+            'name' => 'Melati',
+            'price_monthly' => 700000,
+            'status' => 'available',
+        ]);
+        $melati->facilities()->create(['name' => 'Kipas']);
+
+        $this->get(route('public.kosts.show', $kost).'?q=Mawar')
+            ->assertOk()
+            ->assertSee('A1')
+            ->assertDontSee('B1');
+
+        $this->get(route('public.kosts.show', $kost).'?facility=Kipas')
+            ->assertOk()
+            ->assertSee('B1')
+            ->assertDontSee('A1');
+
+        $this->get(route('public.kosts.show', $kost).'?sort=price_asc')
+            ->assertSeeInOrder(['B1', 'A1']);
+
+        $this->get(route('public.kosts.show', $kost).'?sort=price_desc')
+            ->assertSeeInOrder(['A1', 'B1']);
+
+        $this->get(route('public.kosts.show', $kost).'?sort=tidak-dikenal')
+            ->assertSeeInOrder(['A1', 'B1']);
+    }
+
+    public function test_public_pagination_links_keep_active_filters(): void
+    {
+        $kost = $this->kost();
+
+        foreach (range(1, 11) as $number) {
+            Room::create([
+                'kost_id' => $kost->id,
+                'code' => 'R'.str_pad((string) $number, 2, '0', STR_PAD_LEFT),
+                'price_monthly' => 500000 + ($number * 10000),
+                'status' => 'available',
+            ]);
+        }
+
+        $response = $this->get(route('public.kosts.show', $kost).'?q=R&sort=price_asc');
+
+        $response->assertOk();
+        $this->assertMatchesRegularExpression(
+            '/href="[^"]*q=R[^"]*sort=price_asc[^"]*page=2[^"]*"/',
+            $response->getContent(),
+        );
+    }
+
+    public function test_public_room_list_handles_malformed_filters_without_server_error(): void
+    {
+        $kost = $this->kost();
+        Room::create([
+            'kost_id' => $kost->id,
+            'code' => 'A1',
+            'price_monthly' => 700000,
+            'status' => 'available',
+        ]);
+
+        $this->get(route('public.kosts.show', $kost).'?q[]=x&sort[]=y&facility[]=z')
+            ->assertOk()
+            ->assertSee('A1');
+    }
+
+    public function test_public_room_list_shows_reset_link_when_filters_match_nothing(): void
+    {
+        $kost = $this->kost();
+        Room::create([
+            'kost_id' => $kost->id,
+            'code' => 'A1',
+            'price_monthly' => 700000,
+            'status' => 'available',
+        ]);
+
+        $this->get(route('public.kosts.show', $kost).'?q=tidak-ada')
+            ->assertOk()
+            ->assertSee('Tidak ada kamar yang cocok')
+            ->assertSee('Hapus filter');
+    }
 }

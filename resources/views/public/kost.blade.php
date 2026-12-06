@@ -20,9 +20,9 @@
                     @endif
                 @endif
                 <div class="kost-quick-facts">
-                    <span><strong>{{ $kost->rooms->count() }}</strong> kamar tersedia</span>
-                    @if ($kost->rooms->isNotEmpty())
-                        <span>Mulai <strong>Rp{{ number_format($kost->rooms->min('price_monthly'), 0, ',', '.') }}</strong>/bulan</span>
+                    <span><strong>{{ $availableRoomCount }}</strong> kamar tersedia</span>
+                    @if ($lowestPrice !== null)
+                        <span>Mulai <strong>Rp{{ number_format($lowestPrice, 0, ',', '.') }}</strong>/bulan</span>
                     @endif
                     @if ($kost->sharedFacilities->isNotEmpty())
                         <span><strong>{{ $kost->sharedFacilities->count() }}</strong> fasilitas umum</span>
@@ -30,7 +30,7 @@
                 </div>
                 @if ($kost->sharedFacilities->isNotEmpty() || $kost->personalServices->isNotEmpty())
                     <nav class="kost-section-nav" aria-label="Bagian detail kos">
-                        <a href="#rooms">Kamar <span>{{ $kost->rooms->count() }}</span></a>
+                        <a href="#rooms">Kamar <span>{{ $availableRoomCount }}</span></a>
                         @if ($kost->sharedFacilities->isNotEmpty())
                             <a href="#facilities">Fasilitas <span>{{ $kost->sharedFacilities->count() }}</span></a>
                         @endif
@@ -44,9 +44,9 @@
             <aside class="glass kost-booking-panel" aria-label="Tindakan pemesanan">
                 <span class="kost-panel-kicker">Mulai di sini</span>
                 <h2>Pilih kamar yang cocok.</h2>
-                @if ($kost->rooms->isNotEmpty())
+                @if ($lowestPrice !== null)
                     <p class="kost-panel-price">
-                        Mulai <strong>Rp{{ number_format($kost->rooms->min('price_monthly'), 0, ',', '.') }}</strong><span>/ bulan</span>
+                        Mulai <strong>Rp{{ number_format($lowestPrice, 0, ',', '.') }}</strong><span>/ bulan</span>
                     </p>
                 @endif
                 @guest
@@ -72,14 +72,52 @@
                 </div>
             </div>
 
-            @if ($kost->rooms->isEmpty())
+            <form class="glass kost-filter-bar" method="GET" action="{{ route('public.kosts.show', $kost) }}#rooms" role="search">
+                <div class="field kost-filter-field">
+                    <label class="label" for="room-search">Cari kamar</label>
+                    <input class="input" id="room-search" type="search" name="q" value="{{ $filters['q'] }}"
+                        placeholder="Kode atau nama kamar" maxlength="80" autocomplete="off">
+                </div>
+                <div class="field kost-filter-field">
+                    <label class="label" for="room-sort">Urutkan</label>
+                    <select class="input" id="room-sort" name="sort">
+                        <option value="code" @selected($filters['sort'] === 'code')>Kode kamar</option>
+                        <option value="price_asc" @selected($filters['sort'] === 'price_asc')>Harga termurah</option>
+                        <option value="price_desc" @selected($filters['sort'] === 'price_desc')>Harga termahal</option>
+                    </select>
+                </div>
+                <div class="field kost-filter-field">
+                    <label class="label" for="room-facility">Fasilitas</label>
+                    <select class="input" id="room-facility" name="facility">
+                        <option value="">Semua fasilitas</option>
+                        @foreach ($roomFacilityNames as $facilityName)
+                            <option value="{{ $facilityName }}" @selected($filters['facility'] === $facilityName)>{{ $facilityName }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="kost-filter-actions">
+                    <button class="btn btn-primary" type="submit">Cari</button>
+                    <a class="kost-filter-reset" href="{{ route('public.kosts.show', $kost) }}#rooms">Atur ulang</a>
+                </div>
+            </form>
+
+            @if ($availableRoomCount === 0)
                 <div class="glass kost-empty-state">
                     <strong>Belum ada kamar yang kosong.</strong>
                     <p class="note">Silakan kembali lagi nanti untuk melihat ketersediaan terbaru.</p>
                 </div>
+            @elseif ($rooms->isEmpty())
+                <div class="glass kost-empty-state">
+                    <strong>Tidak ada kamar yang cocok</strong>
+                    <p class="note">Coba kata kunci atau fasilitas lain.</p>
+                    <a class="kost-filter-reset" href="{{ route('public.kosts.show', $kost) }}#rooms">Hapus filter</a>
+                </div>
             @else
+                <p class="kost-result-meta">
+                    Menampilkan {{ $rooms->firstItem() }}–{{ $rooms->lastItem() }} dari {{ $rooms->total() }} kamar
+                </p>
                 <div class="kost-room-grid">
-                    @foreach ($kost->rooms as $room)
+                    @foreach ($rooms as $room)
                         @php($hasPhoto = $room->image_path && Storage::disk('local')->exists($room->image_path))
                         <article class="glass kost-room-card">
                             <div class="room-image-frame kost-room-image-frame {{ $hasPhoto ? '' : 'is-plate' }}">
@@ -142,6 +180,12 @@
                         </article>
                     @endforeach
                 </div>
+
+                @if ($rooms->hasPages())
+                    <div class="kost-pagination">
+                        <x-menu-pagination :paginator="$rooms" />
+                    </div>
+                @endif
             @endif
         </section>
 
