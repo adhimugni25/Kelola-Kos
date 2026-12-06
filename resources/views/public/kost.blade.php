@@ -21,14 +21,23 @@
                 @endif
                 <nav class="kost-section-nav" aria-label="Bagian detail kos">
                     <a href="#rooms">Kamar <span>{{ $kost->rooms->count() }}</span></a>
-                    <a href="#facilities">Fasilitas <span>{{ $kost->sharedFacilities->count() }}</span></a>
-                    <a href="#services">Layanan <span>{{ $kost->personalServices->count() }}</span></a>
+                    @if ($kost->sharedFacilities->isNotEmpty())
+                        <a href="#facilities">Fasilitas <span>{{ $kost->sharedFacilities->count() }}</span></a>
+                    @endif
+                    @if ($kost->personalServices->isNotEmpty())
+                        <a href="#services">Layanan <span>{{ $kost->personalServices->count() }}</span></a>
+                    @endif
                 </nav>
             </div>
 
             <aside class="glass kost-booking-panel" aria-label="Tindakan pemesanan">
                 <span class="kost-panel-kicker">Mulai di sini</span>
                 <h2>Pilih kamar yang cocok.</h2>
+                @if ($kost->rooms->isNotEmpty())
+                    <p class="kost-panel-price">
+                        Mulai <strong>Rp{{ number_format($kost->rooms->min('price_monthly'), 0, ',', '.') }}</strong><span>/ bulan</span>
+                    </p>
+                @endif
                 @guest
                     <a href="{{ route('register') }}" class="btn btn-primary btn-block">Daftar untuk memesan</a>
                     <a href="{{ route('login') }}" class="kost-login-link">Sudah punya akun? Masuk</a>
@@ -47,8 +56,8 @@
             <div class="kost-section-heading">
                 <div>
                     <h2 id="rooms-title">Kamar tersedia</h2>
+                    <p class="note">Harga per bulan. Fasilitas tiap kamar bisa berbeda.</p>
                 </div>
-                <p class="note">Harga per bulan. Fasilitas kamar dapat berbeda.</p>
             </div>
 
             @if ($kost->rooms->isEmpty())
@@ -59,25 +68,31 @@
             @else
                 <div class="kost-room-grid">
                     @foreach ($kost->rooms as $room)
+                        @php($hasPhoto = $room->image_path && Storage::disk('local')->exists($room->image_path))
                         <article class="glass kost-room-card">
-                            <div class="room-image-frame kost-room-image-frame">
-                                @if ($room->image_path && Storage::disk('local')->exists($room->image_path))
+                            <div class="room-image-frame kost-room-image-frame {{ $hasPhoto ? '' : 'is-plate' }}">
+                                @if ($hasPhoto)
                                     <img src="{{ route('rooms.image', $room) }}" alt="Gambar kamar {{ $room->code }}" class="room-image">
                                 @else
-                                    <div class="room-image-placeholder" role="img" aria-label="Kamar {{ $room->code }} belum memiliki gambar">
-                                        Kamar {{ $room->code }} belum memiliki gambar
+                                    <div class="kost-room-plate" role="img" aria-label="Kamar {{ $room->code }} belum memiliki gambar">
+                                        <span class="kost-room-plate-code">{{ $room->code }}</span>
+                                        <span class="kost-room-plate-note">Tanpa foto</span>
                                     </div>
                                 @endif
                             </div>
                             <div class="kost-room-card-body">
-                                <div class="kost-room-card-heading">
-                                    <div class="kost-room-identity">
-                                        <span class="kost-room-code">Kamar {{ $room->code }}</span>
-                                        @if ($room->name)
-                                            <h3>{{ $room->name }}</h3>
-                                        @endif
+                                @if ($hasPhoto || $room->name)
+                                    <div class="kost-room-card-heading">
+                                        <div class="kost-room-identity">
+                                            @if ($hasPhoto)
+                                                <span class="kost-room-code">Kamar {{ $room->code }}</span>
+                                            @endif
+                                            @if ($room->name)
+                                                <h3>{{ $room->name }}</h3>
+                                            @endif
+                                        </div>
                                     </div>
-                                </div>
+                                @endif
                                 @if ($room->facilities->isNotEmpty())
                                     <ul class="kost-room-facilities" aria-label="Fasilitas kamar">
                                         @foreach ($room->facilities->take(3) as $facility)
@@ -117,12 +132,12 @@
             <div class="kost-section-heading">
                 <div>
                     <h2 id="facilities-title">Fasilitas umum</h2>
+                    <p class="note">Sudah termasuk dalam area kos.</p>
                 </div>
-                <p class="note">Termasuk dalam area kos.</p>
             </div>
 
             @if ($kost->sharedFacilities->isEmpty())
-                <p class="note">Belum ada fasilitas umum yang dicatat.</p>
+                <p class="kost-empty-line">Belum ada fasilitas umum yang dicatat pengelola.</p>
             @else
                 <div class="kost-facilities-grid">
                     @foreach ($kost->sharedFacilities as $facility)
@@ -144,12 +159,12 @@
             <div class="kost-section-heading">
                 <div>
                     <h2 id="services-title">Layanan pribadi</h2>
+                    <p class="note">Langganan per penghuni, ditagih terpisah dari harga kamar.</p>
                 </div>
-                <p class="note">Langganan per penghuni dan ditagih terpisah dari harga kamar.</p>
             </div>
 
             @if ($kost->personalServices->isEmpty())
-                <p class="note">Belum ada layanan pribadi.</p>
+                <p class="kost-empty-line">Belum ada layanan pribadi yang dicatat pengelola.</p>
             @else
                 <div class="glass table-wrap kost-services-table">
                     <table class="table">

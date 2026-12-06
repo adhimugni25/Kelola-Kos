@@ -1260,13 +1260,39 @@ body {
 .kost-booking-panel {
     align-self: start;
     padding: 24px;
-    position: static;
+    position: sticky;
+    top: 88px;
 }
 
 .kost-booking-panel h2 {
     font-size: 20px;
     line-height: 1.35;
-    margin: 12px 0 8px;
+    margin: 12px 0 12px;
+}
+
+.kost-panel-price {
+    align-items: baseline;
+    border-bottom: 1px solid var(--line);
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 13px;
+    gap: 4px;
+    margin: 0 0 16px;
+    padding-bottom: 14px;
+}
+
+.kost-panel-price strong {
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 21px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: -.03em;
+}
+
+.kost-panel-price span {
+    font-size: 12px;
 }
 
 .kost-booking-panel .btn + .btn {
@@ -1286,29 +1312,29 @@ body {
 }
 
 .kost-section-heading {
-    align-items: center;
     display: flex;
-    gap: 20px;
-    justify-content: space-between;
-    margin-bottom: 20px;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 18px;
 }
 
 .kost-section-heading h2 {
     font-size: 23px;
     letter-spacing: -.02em;
-    margin: 5px 0 0;
+    margin: 0;
 }
 
-.kost-section-heading > .note {
+.kost-section-heading > .note,
+.kost-section-heading > div > .note {
     margin: 0;
-    max-width: 340px;
-    text-align: right;
+    max-width: 62ch;
+    text-align: left;
 }
 
 .kost-room-grid {
     display: grid;
     align-items: stretch;
-    gap: 12px;
+    gap: 16px;
     grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
@@ -1318,6 +1344,11 @@ body {
     min-width: 0;
     overflow: hidden;
     padding: 8px;
+    transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.kost-room-card:hover {
+    border-color: color-mix(in srgb, var(--accent-9) 55%, var(--line));
 }
 
 .kost-room-card .room-image-frame {
@@ -1326,15 +1357,52 @@ body {
 }
 
 .kost-room-image-frame {
-    aspect-ratio: 3 / 2;
+    aspect-ratio: 16 / 9;
     margin-bottom: 0;
+}
+
+.kost-room-image-frame.is-plate {
+    aspect-ratio: auto;
+    background: var(--accent-3);
+    border-color: transparent;
+    height: 92px;
+}
+
+.kost-room-plate {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+    height: 100%;
+    justify-content: space-between;
+    padding: 0 16px;
+    width: 100%;
+}
+
+.kost-room-plate-code {
+    color: var(--accent-11);
+    font-family: var(--font-mono);
+    font-size: clamp(24px, 3.4vw, 32px);
+    font-weight: 700;
+    letter-spacing: -.04em;
+    line-height: 1;
+    overflow-wrap: anywhere;
+}
+
+.kost-room-plate-note {
+    color: var(--accent-11);
+    flex: none;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    opacity: .75;
+    text-transform: uppercase;
 }
 
 .kost-room-card-body {
     display: flex;
     flex: 1;
     flex-direction: column;
-    padding: 12px 5px 4px;
+    padding: 14px 10px 6px;
 }
 
 .kost-room-card-heading {
@@ -1368,12 +1436,15 @@ body {
     flex: 0 1 auto;
     font-size: 13px;
     overflow-wrap: anywhere;
-    text-align: right;
+    text-align: left;
 }
 
 .kost-room-price strong {
-    font-size: 16px;
+    font-family: var(--font-mono);
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
     font-weight: 700;
+    letter-spacing: -.03em;
 }
 
 .kost-room-price small {
@@ -1493,10 +1564,19 @@ body {
     margin: 6px 0 0;
 }
 
+.kost-empty-line {
+    border: 1px dashed var(--line);
+    border-radius: 12px;
+    color: var(--text-muted);
+    font-size: 13px;
+    margin: 0;
+    padding: 16px 18px;
+}
+
 .kost-facilities-grid {
     display: grid;
     gap: 12px;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 }
 
 .kost-facility-card {
@@ -1557,36 +1637,48 @@ body {
 }
 
 .kost-section-nav {
-    border-top: 1px solid var(--line);
+    border: 1px solid var(--line);
+    border-radius: 12px;
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 22px;
-    padding-top: 14px;
+    margin-top: 24px;
+    max-width: 100%;
+    overflow: hidden;
+    width: fit-content;
 }
 
 .kost-section-nav a {
     align-items: center;
-    border: 1px solid var(--line);
-    border-radius: 7px;
+    border: 0;
     color: var(--text);
     display: inline-flex;
     font-size: 12px;
+    font-weight: 600;
     gap: 7px;
-    min-height: 38px;
-    padding: 0 10px;
+    min-height: 40px;
+    padding: 0 14px;
     text-decoration: none;
-    transition: background-color 160ms ease, border-color 160ms ease;
+    transition: background-color 160ms ease;
+}
+
+.kost-section-nav a + a {
+    border-left: 1px solid var(--line);
 }
 
 .kost-section-nav a:hover {
     background: var(--panel-hover);
-    border-color: var(--accent-9);
 }
 
 .kost-section-nav a span {
+    background: var(--panel-hover);
+    border-radius: 999px;
     color: var(--text-muted);
+    font-family: var(--font-mono);
     font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    min-width: 20px;
+    padding: 1px 6px;
+    text-align: center;
 }
 
 .kost-login-link {
@@ -1608,8 +1700,8 @@ body {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .kost-facilities-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+    .kost-booking-panel {
+        position: static;
     }
 }
 
@@ -1637,10 +1729,6 @@ body {
 }
 
 @media (max-width: 560px) {
-    .kost-facilities-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
     .kost-room-grid {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -1672,13 +1760,12 @@ body {
         gap: 8px;
     }
 
-    .kost-room-price {
-        text-align: left;
+    .kost-section-nav {
+        width: 100%;
     }
 
-    .kost-room-price small {
-        display: inline;
-        margin-left: 4px;
+    .kost-section-nav a {
+        justify-content: center;
     }
 
     .kost-section-heading h2 {
