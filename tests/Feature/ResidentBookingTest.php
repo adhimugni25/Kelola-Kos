@@ -341,6 +341,31 @@ class ResidentBookingTest extends TestCase
         $this->assertArrayNotHasKey('payment_channel_id', $draft);
     }
 
+    public function test_confirmation_page_renders_with_selected_room(): void
+    {
+        $resident = $this->residentUser();
+        $kost = $this->kost();
+        $room = $this->room($kost, ['code' => 'A1-9']);
+        $channel = $this->channel($kost);
+
+        $this->actingAs($resident)->withSession(['booking' => [
+            'kost_id' => $kost->id,
+            'room_id' => $room->id,
+            'identity' => [
+                'full_name' => $resident->name,
+                'phone' => '08123456789',
+                'email' => $resident->email,
+                'fields' => [],
+            ],
+            'service_ids' => [],
+            'duration_months' => 1,
+            'pay_mode' => 'monthly',
+            'payment_channel_id' => $channel->id,
+        ]])->get("/resident/book/{$kost->id}/confirm")
+            ->assertOk()
+            ->assertSee('A1-9');
+    }
+
     public function test_legacy_room_page_redirects_to_public_room_list(): void
     {
         $resident = $this->residentUser();

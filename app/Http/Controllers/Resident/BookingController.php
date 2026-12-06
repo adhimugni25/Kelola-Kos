@@ -379,6 +379,12 @@ class BookingController extends Controller
         $this->ensurePublic($kost);
         $draft = $this->draft($kost);
 
+        $room = $this->roomGuard($kost, $draft);
+
+        if ($room instanceof RedirectResponse) {
+            return $room;
+        }
+
         if (empty($draft['payment_channel_id'])) {
             return redirect()->route('resident.book.payment', $kost);
         }
