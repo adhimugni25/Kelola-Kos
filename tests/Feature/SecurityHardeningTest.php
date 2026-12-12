@@ -121,7 +121,7 @@ class SecurityHardeningTest extends TestCase
         $response->assertHeader('X-Content-Type-Options', 'nosniff');
         $response->assertHeader('X-Frame-Options', 'DENY');
         $response->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-        $this->assertStringContainsString('camera=()', (string) $response->headers->get('Permissions-Policy'));
+        $this->assertStringContainsString('camera=(self)', (string) $response->headers->get('Permissions-Policy'));
         $this->assertStringContainsString(
             "frame-ancestors 'none'",
             (string) $response->headers->get('Content-Security-Policy'),
