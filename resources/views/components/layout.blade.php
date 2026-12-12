@@ -67,16 +67,31 @@
             @endauth
 
             <div class="nav-account">
-                    <button type="button" class="theme-switch" data-theme-toggle role="switch" aria-checked="false" aria-label="Mode gelap">
-                <svg class="theme-switch-icon theme-switch-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <button type="button" class="theme-switch theme-switch-compact" data-theme-toggle role="switch" aria-checked="false" aria-label="Mode gelap">
+                <span class="theme-switch-flip" aria-hidden="true">
+                    <span class="theme-switch-flip-inner">
+                        <span class="theme-switch-face theme-switch-face-sun">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="4"></circle>
+                                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                            </svg>
+                        </span>
+                        <span class="theme-switch-face theme-switch-face-moon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                        </span>
+                    </span>
+                </span>
+                <svg class="theme-switch-icon theme-switch-icon-desktop theme-switch-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="12" r="4"></circle>
                     <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
                 </svg>
-                <svg class="theme-switch-icon theme-switch-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="theme-switch-icon theme-switch-icon-desktop theme-switch-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                 </svg>
                 <span class="theme-switch-thumb" aria-hidden="true"></span>
-                    </button>
+                </button>
             </div>
             @if ($isAdminArea || $isManagerArea)
                 <button type="button" class="rail-menu-toggle" data-rail-toggle aria-controls="dashboard-rail" aria-expanded="false" aria-label="Buka navigasi">
@@ -85,6 +100,29 @@
             @endif
         </nav>
     </header>
+
+    @auth
+        @if (auth()->user()->isResident())
+            <nav class="resident-mobile-nav" aria-label="Navigasi utama penghuni">
+                <a href="{{ route('resident.dashboard') }}" class="resident-mobile-nav-item {{ request()->routeIs('resident.dashboard') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.8 12 3l9 7.8v9.2a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.2Z" fill="currentColor"/></svg>
+                    <span>Beranda</span>
+                </a>
+                <a href="{{ route('resident.invoices.index') }}" class="resident-mobile-nav-item {{ request()->routeIs('resident.invoices.*') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v14l-3-1.6L14 19l-2-1.6L10 19l-3-1.6L4 19V5a2 2 0 0 1 2-2Zm2 5h8M8 12h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span>Tagihan</span>
+                </a>
+                <a href="{{ route('home') }}" class="resident-mobile-nav-item">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8.5 8.5L12 20l-8.5-8.5L12 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 12h8M12 8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span>Cari kos</span>
+                </a>
+                <a href="{{ route('password.edit') }}" class="resident-mobile-nav-item {{ request()->routeIs('password.*') ? 'active' : '' }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c.7-3.3 3.2-5 7-5s6.3 1.7 7 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    <span>Akun</span>
+                </a>
+            </nav>
+        @endif
+    @endauth
 
     <main>
         @if ($usesGlobalMenuRail)

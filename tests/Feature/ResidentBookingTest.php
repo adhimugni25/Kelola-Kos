@@ -591,6 +591,13 @@ class ResidentBookingTest extends TestCase
             ->assertSee('WiFi')
             ->assertSee('resident-dashboard-summary', false)
             ->assertSee('resident-dashboard-invoices', false)
-            ->assertSee('resident-dashboard-leases', false);
+            ->assertSee('resident-dashboard-leases', false)
+            ->assertSee('resident-mobile-nav', false)
+            ->assertSee('theme-switch-compact', false)
+            ->assertSee('theme-switch-flip', false)
+            ->assertSee('theme-switch-face theme-switch-face-sun', false)
+            ->assertSee('theme-switch-face theme-switch-face-moon', false)
+            ->assertSee('theme-switch-icon-desktop theme-switch-sun', false)
+            ->assertSee('theme-switch-icon-desktop theme-switch-moon', false);
     }
 }
